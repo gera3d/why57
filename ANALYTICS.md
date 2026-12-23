@@ -49,7 +49,7 @@ An event ending in `_submitted`, `_requested`, or `_completed` must represent a 
 | `calendar_booking_clicked` | A visitor clicks a Google Calendar booking link | No | Implemented automatically as a micro-conversion |
 | `calendar_booking_completed` | The scheduler or a trusted backend confirms an appointment was created | Not yet | Not observable from the current external Google Calendar link |
 | `roi_calculator_clicked` | A visitor clicks from the main site to the calculator | No | Implemented automatically as a micro-conversion |
-| `cookbook_signup_submitted` | The signup service has accepted a CookBook or Voice Kit email signup | No | Live on both pages; `page_path` says which |
+| `cookbook_signup_submitted` | The signup service has accepted a CookBook or Voice Kit email signup | Yes, since December 23, 2026 | Live on both pages; `page_path` says which |
 
 Required context for CTA-driven events:
 
