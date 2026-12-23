@@ -213,6 +213,7 @@
 #view.cookbook .ck-ai span{color:var(--g)}
 #view.cookbook .ck-arr{border:7px solid transparent;border-left:12px solid var(--a);border-right:0;width:12px}
 #view.cookbook .ck-sent{min-height:1.5em}
+#view.cookbook .ck-for{margin:0 0 18px!important;font-size:17px;line-height:1.4;color:var(--w)}
 #view.cookbook .ck-join{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 7vw;align-items:start}
 #view.cookbook .ck-gh{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:22px!important}
 #view.cookbook .pform .ck-ok{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;font-weight:400;margin-top:14px}

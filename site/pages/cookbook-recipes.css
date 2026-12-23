@@ -191,7 +191,7 @@
 #view.cookbook-recipes .cr-rail li>button b{margin:10px 0 18px;font-size:clamp(20px,1.65vw,28px);line-height:1.18;letter-spacing:-.035em;text-wrap:balance}
 #view.cookbook-recipes .cr-rail li>button span{margin-top:auto;padding-top:14px;font-size:16px;font-weight:600;border-top:1.5px dashed #A9A9B2}
 #view.cookbook-recipes .cr-rail em{display:block;padding:0 18px;font-style:normal;font-size:14px;color:#55555F}
-#view.cookbook-recipes .cr-rail li:first-child em{color:#B53213;font-weight:600}
+#view.cookbook-recipes .cr-rail li.cr-rdy em{color:#B53213;font-weight:600}
 #view.cookbook-recipes .cr-rail li:hover{translate:0 6px}
 #view.cookbook-recipes .cr-rail li:focus-within{rotate:0deg}
 #view.cookbook-recipes .cr-rail li.cr-open{rotate:0deg;translate:0 10px;z-index:2}
