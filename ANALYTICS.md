@@ -161,3 +161,13 @@ Use one of these options when credentials and scheduler capabilities are availab
 - A GA4 Measurement Protocol API secret if booking completion is sent server-side.
 - Real internal IP ranges from the business/VPN owner.
 - A named primary and backup owner for prototype-review and ROI-report follow-up, the destination each person monitors, and a business-hours response target.
+
+## Site redesign, December 2026
+
+The pages were rebuilt at their existing addresses. `analytics.js`, the measurement ID, first-touch record, linker, form endpoints and ROI context bridge are unchanged.
+
+- Goals keep their names: `prototype_review_cta_clicked`, `calendar_booking_clicked`, `roi_calculator_clicked`, `prototype_review_submitted`, `roi_report_requested`.
+- The homepage hero still sends `cta_location=homepage_hero_prototype`.
+- "Book a call" now opens a short note form first; `calendar_booking_clicked` fires on the calendar link inside it, with `cta_location` of `call_form_<page>`. `call_form_opened` (new) counts the first step, so compare it with earlier booking clicks.
+- `intake_option_selected` and `intake_completed` now come from that form. They never include what the visitor typed.
+- `experiment_impression` and `rc_fetch_success` stopped: all six experiments were drafts and every visitor was in the control group. `experiments.js`, `firebase-config.js` and the dashboard are still in the repository.

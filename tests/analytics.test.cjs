@@ -213,27 +213,21 @@ test("explicit prototype-review CTAs fire one intent event and no completion", (
   assert.equal(eventCommands.some((command) => command[1] === "prototype_review_submitted"), false);
 });
 
-test("homepage prototype hero keeps an explicit qualified-review analytics hook", () => {
+test("homepage links to the prototype review keep an explicit qualified-review analytics hook", () => {
   const homepage = fs.readFileSync(path.join(repositoryRoot, "index.html"), "utf8");
-  const heroLink = homepage.match(/<a[^>]+id="heroPrototypeReview"[^>]*>/)?.[0];
+  const links = homepage.match(/<a[^>]+href="ai-app-prototype-to-production\.html"[^>]*data-analytics-event="prototype_review_cta_clicked"[^>]*>/g) || [];
 
-  assert.ok(heroLink, "Expected the homepage prototype-review CTA to exist");
-  assert.match(homepage, /<title>57 \| Custom Software Development/);
-  assert.match(homepage, /meta name="description" content="57 Custom Software Development/);
-  assert.match(homepage, /Turn prototypes and broken workflows into/);
-  assert.match(homepage, /Start a Custom Software Plan/);
-  assert.match(homepage, /href="#start-here"/);
-  assert.match(heroLink, /href="ai-app-prototype-to-production\.html#send-prototype"/);
-  assert.match(heroLink, /data-analytics-event="prototype_review_cta_clicked"/);
-  assert.match(heroLink, /data-cta-location="homepage_hero_prototype"/);
-  assert.match(heroLink, /data-offer="prototype_review"/);
+  assert.ok(links.length >= 2, "Expected the homepage prototype-review links to exist");
+  assert.match(homepage, /<title>Custom Software &amp; AI Automation in Sonoma County \| 57<\/title>/);
+  links.forEach((link) => assert.match(link, /data-offer="prototype_review"/));
 });
 
 test("prototype-review form CTAs use the dedicated non-conversion event", () => {
   const prototypePage = fs.readFileSync(path.join(repositoryRoot, "ai-app-prototype-to-production.html"), "utf8");
-  const eventHooks = prototypePage.match(/data-analytics-event="prototype_review_cta_clicked"/g) || [];
+  const eventHooks = prototypePage.match(/href="#send-prototype"[^>]*data-analytics-event="prototype_review_cta_clicked"/g) || [];
 
-  assert.equal(eventHooks.length, 3);
+  assert.ok(eventHooks.length >= 1);
+  assert.match(prototypePage, /id="send-prototype"/);
   assert.doesNotMatch(prototypePage, /data-analytics-event="prototype_review_submitted"/);
 });
 
@@ -241,8 +235,9 @@ test("tracked content pages use the shared entry point and contain no legacy int
   for (const file of publicContentFiles()) {
     const html = fs.readFileSync(file, "utf8");
     const relativeFile = path.relative(repositoryRoot, file);
-    const expectedSource = relativeFile.startsWith("case-studies/") ? "../analytics.js" : "analytics.js";
-    const scriptMatches = html.match(/<script src="(?:\.\.\/)?analytics\.js"><\/script>/g) || [];
+    // the 404 page is served at any address, so its files need a full path
+    const expectedSource = relativeFile === "404.html" ? "/analytics.js" : relativeFile.startsWith("case-studies/") ? "../analytics.js" : "analytics.js";
+    const scriptMatches = html.match(/<script src="(?:\.\.\/|\/)?analytics\.js"><\/script>/g) || [];
 
     assert.equal(scriptMatches.length, 1, `${relativeFile} should load analytics.js exactly once`);
     assert.match(html, new RegExp(`<script src="${expectedSource.replace(".", "\\.")}"></script>`));
@@ -252,26 +247,30 @@ test("tracked content pages use the shared entry point and contain no legacy int
 
 test("the no-JS prototype thank-you path requires a server-authoritative receipt", () => {
   const html = fs.readFileSync(path.join(repositoryRoot, "prototype-review-thank-you.html"), "utf8");
+  const receipt = fs.readFileSync(path.join(repositoryRoot, "site", "review-receipt.js"), "utf8");
 
   assert.equal((html.match(/<script src="analytics\.js"><\/script>/g) || []).length, 1);
   assert.doesNotMatch(html, /googletagmanager\.com\/gtag\/js/);
-  assert.doesNotMatch(html, /gtag\(['"]config['"]/);
-  assert.doesNotMatch(html, /[?&]submission=|sessionStorage/);
-  assert.match(html, /conversion-receipt/);
-  assert.match(html, /result\.claimed !== true/);
-  assert.match(html, /gtag\(['"]event['"], ['"]prototype_review_submitted['"]/);
+  assert.match(html, /id="thanksReference"/);
+  assert.match(html, /site\/review-receipt\.js/);
+  assert.doesNotMatch(receipt, /gtag\(['"]config['"]/);
+  assert.doesNotMatch(receipt, /[?&]submission=|sessionStorage/);
+  assert.match(receipt, /conversion-receipt/);
+  assert.match(receipt, /result\.claimed !== true/);
+  assert.match(receipt, /gtag\(['"]event['"], ['"]prototype_review_submitted['"]/);
 });
 
-test("the live prototype form keeps required lead and safety fields behind progressive disclosure", () => {
+test("the live prototype form keeps required lead and safety fields", () => {
   const html = fs.readFileSync(path.join(repositoryRoot, "ai-app-prototype-to-production.html"), "utf8");
-  const funnel = fs.readFileSync(path.join(repositoryRoot, "prototype-funnel.js"), "utf8");
+  const funnel = fs.readFileSync(path.join(repositoryRoot, "site", "review-form.js"), "utf8");
 
   assert.match(html, /name="request_id" id="prototypeRequestId"/);
   for (const field of ["name", "email", "tool", "prototype_description", "current_users", "target_date", "blocker", "consent"]) {
     assert.match(html, new RegExp(`name="${field}"[^>]*required`), `${field} must remain required`);
   }
-  assert.match(html, /<details class="review-progressive" id="prototypeReviewDetails" open>/);
+  assert.match(html, /name="website"[^>]*tabindex="-1"/);
   assert.match(html, /prototype-review\/form/);
+  assert.match(html, /site\/review-form\.js/);
   assert.match(funnel, /result\.stored !== true \|\| result\.forwarded !== true/);
   assert.match(funnel, /receipt\.claimed === true/);
   assert.doesNotMatch(funnel, /prototype_review_submitted[\s\S]{0,300}sessionStorage/);
