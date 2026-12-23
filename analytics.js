@@ -241,10 +241,13 @@
   window.gtag("js", new Date());
   window.gtag("config", MEASUREMENT_ID);
 
-  const googleTag = document.createElement("script");
-  googleTag.async = true;
-  googleTag.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(MEASUREMENT_ID)}`;
-  document.head.appendChild(googleTag);
+  // Staging and local copies still fill dataLayer, so goals can be tested there, but nothing reaches GA4.
+  if (INTERNAL_HOSTS.has(window.location.hostname.toLowerCase())) {
+    const googleTag = document.createElement("script");
+    googleTag.async = true;
+    googleTag.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(MEASUREMENT_ID)}`;
+    document.head.appendChild(googleTag);
+  }
 
   function track(eventName, detail = {}) {
     const parameters = compactObject({

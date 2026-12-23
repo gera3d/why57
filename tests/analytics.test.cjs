@@ -121,6 +121,22 @@ function publicContentFiles() {
   return [...rootHtml, ...caseStudies];
 }
 
+test("only the live hosts load the Google tag", () => {
+  for (const [url, expected] of [
+    ["https://why57.com/", 1],
+    ["https://www.why57.com/", 1],
+    ["http://127.0.0.1:4173/", 0],
+    ["https://staging.why57.com/", 0],
+    ["https://why57-staging.example.dev/", 0]
+  ]) {
+    const runtime = createRuntime({ url });
+
+    assert.equal(runtime.appendedScripts.length, expected, url);
+    runtime.window.why57Analytics.track("call_form_opened");
+    assert.equal(runtime.window.dataLayer.at(-1)[1], "call_form_opened", url);
+  }
+});
+
 test("legacy internal campaign parameters are removed without removing unrelated parameters", () => {
   const runtime = createRuntime({
     url: "https://why57.com/?utm_source=why57&utm_medium=site_nav&utm_campaign=main_site_referral&keep=1",

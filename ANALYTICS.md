@@ -8,7 +8,7 @@ The repair was made against this baseline: 301 sessions in 90 days, 20 organic s
 
 `analytics.js` is the single browser entry point on every tracked public content page. The authenticated analytics dashboard is intentionally excluded so routine reporting work does not create page views. The entry point:
 
-- loads and configures the existing Google tag;
+- loads and configures the existing Google tag, on `why57.com`, `www.why57.com` and `roi.why57.com` only, so staging and local copies never add visits or goals to GA4 (their events still go to `dataLayer` for testing);
 - configures the linker for `why57.com` and `roi.why57.com` before the GA4 `config` command;
 - accepts incoming `_gl` linker parameters and decorates cross-domain links/forms;
 - removes only the known legacy internal campaign combination before GA4 records the page view;
@@ -49,6 +49,7 @@ An event ending in `_submitted`, `_requested`, or `_completed` must represent a 
 | `calendar_booking_clicked` | A visitor clicks a Google Calendar booking link | No | Implemented automatically as a micro-conversion |
 | `calendar_booking_completed` | The scheduler or a trusted backend confirms an appointment was created | Not yet | Not observable from the current external Google Calendar link |
 | `roi_calculator_clicked` | A visitor clicks from the main site to the calculator | No | Implemented automatically as a micro-conversion |
+| `cookbook_signup_submitted` | The signup service has accepted a CookBook or Voice Kit email signup | No | Live on both pages; `page_path` says which |
 
 Required context for CTA-driven events:
 
