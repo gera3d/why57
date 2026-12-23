@@ -5,7 +5,7 @@ const test = require('node:test');
 
 const repositoryRoot = path.resolve(__dirname, '..');
 const homepage = fs.readFileSync(path.join(repositoryRoot, 'ai-execution-cookbook.html'), 'utf8');
-const voiceBreakdown = fs.readFileSync(path.join(repositoryRoot, 'put-your-actual-voice-back-into-ai-draft.html'), 'utf8');
+const voiceBreakdown = fs.readFileSync(path.join(repositoryRoot, 'put-your-actual-voice-back-into-ai.html'), 'utf8');
 const releaseScript = fs.readFileSync(path.join(repositoryRoot, 'cookbook-release.js'), 'utf8');
 
 test('CookBook links to the public source and its change log', () => {
