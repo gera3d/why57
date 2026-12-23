@@ -40,3 +40,6 @@ node_modules/
 .wrangler/
 output/playwright/*
 !output/playwright/.gitkeep
+
+# Staging build output
+_staging/
