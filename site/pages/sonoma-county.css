@@ -1,0 +1,101 @@
+#view.sonoma-county .sl-hold{position:relative}
+#view.sonoma-county .sl-pin{position:sticky;top:0;height:100svh;min-height:600px;padding:0;overflow:hidden}
+#view.sonoma-county .sl-pin>canvas{position:absolute;inset:0;width:100%;height:100%}
+#view.sonoma-county .sl-say{position:absolute;left:var(--x);top:clamp(104px,17vh,170px);width:min(46vw,760px);display:grid;z-index:2}
+#view.sonoma-county .sl-say>*{grid-area:1/1;opacity:0;transform:translateY(18px);transition:opacity .16s,transform 0s .16s;pointer-events:none}
+#view.sonoma-county .sl-say>.on{opacity:1;transform:none;pointer-events:auto;transition:opacity .4s .16s,transform .55s .16s cubic-bezier(.2,.7,.2,1)}
+#view.sonoma-county .sl-say h2{font-size:clamp(38px,5vw,84px)}
+#view.sonoma-county .sl-say .sub{margin-top:22px;max-width:27em}
+#view.sonoma-county .sl-rows>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:6px 6vw;border-top:1px solid var(--l);padding:22px 0;align-items:baseline}
+#view.sonoma-county .lite .sl-rows>div,#view.sonoma-county.paper .sl-rows>div{border-color:#C9C9D0}
+#view.sonoma-county .sl-rows h3{font-size:clamp(21px,2vw,31px)}
+#view.sonoma-county .sl-rows p{color:#D2D2D8;font-size:clamp(17px,1.3vw,20px)}
+#view.sonoma-county .lite .sl-rows p,#view.sonoma-county.paper .sl-rows p{color:#33333D}
+#view.sonoma-county h2+.sl-rows{margin-top:clamp(28px,5vh,56px)}
+#view.sonoma-county .sl-rows a{text-underline-offset:5px;font-weight:600;color:inherit}
+#view.sonoma-county .sl-rows a:hover{text-decoration-thickness:2px}
+#view.sonoma-county .sl-seg{display:inline-flex;gap:4px;padding:5px;background:#1b1b24;border-radius:27px}
+#view.sonoma-county .sl-seg button{min-height:44px;padding:0 20px;border-radius:22px;font-weight:600;font-size:16px;color:#C9C9D0;transition:background .25s,color .25s;white-space:nowrap}
+#view.sonoma-county .sl-seg button:hover{color:var(--w)}
+#view.sonoma-county .sl-seg [aria-pressed=true]{background:var(--w);color:var(--k)!important}
+#view.sonoma-county .sl-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 6vw;align-items:center}
+#view.sonoma-county .sl-fine{color:var(--g);font-size:15px}
+#view.sonoma-county .lite .sl-fine{color:#55555F}
+#view.sonoma-county .sl-links{display:flex;flex-wrap:wrap;gap:4px 34px;margin-top:22px}
+#view.sonoma-county .steps.sl-5 ol{grid-template-columns:repeat(5,minmax(0,1fr))}
+#view.sonoma-county .sl-proof{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px 6vw;align-items:center}
+#view.sonoma-county .sl-proof svg{width:100%;display:block;filter:drop-shadow(0 0 34px #e04c2855)}
+#view.sonoma-county .sl-proof h2{font-size:clamp(28px,3.2vw,54px)}
+#view.sonoma-county .sl-proof p{margin-top:16px;color:#D2D2D8;max-width:32em}
+@media(max-width:1000px){#view.sonoma-county .steps.sl-5 ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px),(max-aspect-ratio:1/1){#view.sonoma-county .sl-two,#view.sonoma-county .sl-rows>div,#view.sonoma-county .sl-proof,#view.sonoma-county .steps.sl-5 ol{grid-template-columns:minmax(0,1fr)}
+#view.sonoma-county .sl-say{width:auto;right:var(--x);top:92px}
+#view.sonoma-county .sl-say h2{font-size:clamp(36px,10vw,64px)}
+#view.sonoma-county .sl-say .sub{margin-top:14px}
+#view.sonoma-county .sl-seg button{padding:0 15px;font-size:15px}
+#view.sonoma-county .sl-pin{min-height:560px}
+}
+#view.sonoma-county .sl-end{position:relative;overflow:hidden;min-height:min(94svh,880px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+#view.sonoma-county .sl-end>*{position:relative;z-index:1;max-width:min(47%,760px)}
+#view.sonoma-county .sl-end>.sl-art{position:absolute;inset:0;max-width:none;z-index:0}
+#view.sonoma-county .sl-art>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media(max-width:760px),(max-aspect-ratio:1/1){#view.sonoma-county .sl-end{min-height:0;padding-bottom:0!important}
+#view.sonoma-county .sl-end>*{max-width:none}
+#view.sonoma-county .sl-end>.sl-art{position:relative;inset:auto;align-self:stretch;margin:10px calc(-1*var(--x)) 0;height:min(50svh,440px)}
+}
+#view.sonoma-county .sl-end{border-top:1px solid var(--l)}
+#view.sonoma-county .sl-end h2{font-size:clamp(38px,5vw,84px);max-width:min(47%,11em)}
+#view.sonoma-county .sl-end .sub{margin-top:20px;max-width:min(47%,27em)}
+#view.sonoma-county .sl-end .acts{margin-top:30px}
+@media(max-width:760px),(max-aspect-ratio:1/1){#view.sonoma-county .sl-end h2,#view.sonoma-county .sl-end .sub{max-width:none}
+#view.sonoma-county .sl-end h2{font-size:clamp(34px,9vw,60px)}
+}
+@media(max-width:760px) and (max-height:700px){#view.sonoma-county .sl-say{top:78px}
+#view.sonoma-county .sl-say .kind{display:none}
+#view.sonoma-county .sl-say h1{font-size:33px!important}
+#view.sonoma-county .sl-say h2{font-size:31px!important}
+#view.sonoma-county .sl-say .sub{font-size:16px;margin-top:10px}
+#view.sonoma-county .sl-say .acts{margin-top:14px}
+}
+#view.sonoma-county .so-hold{height:300svh}
+#view.sonoma-county .so-hold .sl-say h1{font-size:clamp(42px,5.6vw,96px)}
+#view.sonoma-county .so-hold .sl-say{width:min(50vw,820px)}
+#view.sonoma-county .so-week .so-tabs{display:grid;gap:0;margin-top:clamp(26px,5vh,50px)}
+#view.sonoma-county .so-week .so-row{border-top:1px solid var(--l)}
+#view.sonoma-county .so-week .so-row:last-child{border-bottom:1px solid var(--l)}
+#view.sonoma-county .so-row>button{display:flex;justify-content:space-between;align-items:center;gap:20px;width:100%;text-align:left;padding:22px 0;font-size:clamp(24px,3vw,48px);font-weight:750;letter-spacing:-.04em;line-height:1.1;color:#C4C4CC;transition:color .3s}
+#view.sonoma-county .so-row>button:hover,#view.sonoma-county .so-row [aria-expanded=true]{color:var(--w)}
+#view.sonoma-county .so-row>button i{flex:none;width:18px;height:16px;background:var(--a);clip-path:polygon(0 0,100% 0,50% 100%);transition:rotate .35s}
+#view.sonoma-county .so-row [aria-expanded=true] i{rotate:180deg}
+#view.sonoma-county .so-pan{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.7,.2,1)}
+#view.sonoma-county .so-pan.on{grid-template-rows:1fr}
+#view.sonoma-county .so-pan>div{overflow:hidden;min-height:0;visibility:hidden;transition:visibility .5s}
+#view.sonoma-county .so-pan.on>div{visibility:visible}
+#view.sonoma-county .so-in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) 190px;gap:24px 4vw;padding:4px 0 40px;align-items:start}
+#view.sonoma-county .so-in p{color:#D2D2D8;font-size:clamp(17px,1.4vw,21px)}
+#view.sonoma-county .so-in li{border-top:1px solid var(--l);padding:10px 0;color:#D2D2D8}
+#view.sonoma-county .so-in li:first-child{border:0;padding-top:0}
+#view.sonoma-county .so-in a.so-st{text-decoration:none;display:block;font-weight:700;line-height:1.3}
+#view.sonoma-county .so-in a.so-st span{display:block;font-weight:500;color:#C9C9D0;font-size:15px;margin-top:4px}
+#view.sonoma-county .so-in a.so-st:hover b{text-decoration:underline;text-underline-offset:4px}
+#view.sonoma-county .so-in img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;margin-bottom:12px;max-width:150px;display:block}
+#view.sonoma-county .so-map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px 5vw;align-items:center}
+#view.sonoma-county .so-101{position:relative;padding-left:clamp(44px,5vw,84px)!important}
+#view.sonoma-county .so-101>i{position:absolute;left:11px;top:1em;bottom:1em;width:3px;background:#2C2C36}
+#view.sonoma-county .so-101>i::after{content:"";position:absolute;inset:0;background:var(--a);box-shadow:0 0 16px 2px #e04c28;transform-origin:top;transform:scaleY(var(--p,1))}
+#view.sonoma-county .so-101 li{position:relative;font-weight:700;letter-spacing:-.04em;line-height:1.1;font-size:clamp(20px,2vw,32px);padding:.42em 0;color:#A9A9B2}
+#view.sonoma-county .so-101 li::before{content:"";position:absolute;left:calc(12px - clamp(44px,5vw,84px) - 11px);top:50%;width:23px;height:20px;margin-top:-10px;background:#4A4A56;clip-path:polygon(0 0,100% 0,50% 100%);transition:background .35s}
+#view.sonoma-county .so-101 .so-big{font-size:clamp(34px,4.6vw,78px);letter-spacing:-.05em;color:#85858f;transition:color .4s}
+#view.sonoma-county .so-101 li.on::before{background:var(--a)}
+#view.sonoma-county .so-101 .so-big.on{color:var(--w)}
+@media(max-width:760px),(max-aspect-ratio:1/1){#view.sonoma-county .so-hold .sl-say{width:auto}
+#view.sonoma-county .so-in{grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:30px}
+#view.sonoma-county .so-in a.so-st{display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 16px;align-items:center}
+#view.sonoma-county .so-in img{grid-row:1/3;margin:0;width:84px}
+#view.sonoma-county .so-in a.so-st b{align-self:end}
+#view.sonoma-county .so-in a.so-st span{align-self:start}
+#view.sonoma-county .so-map{grid-template-columns:minmax(0,1fr)}
+#view.sonoma-county .so-row>button{padding:18px 0}
+}
+

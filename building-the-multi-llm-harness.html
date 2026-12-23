@@ -1,137 +1,63 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-root="">
 <head>
-  <script src="analytics.js"></script>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="index,follow,max-image-preview:large" />
-  <link rel="canonical" href="https://why57.com/building-the-multi-llm-harness.html" />
-  <title>Build a Reviewable Context Engine | Part 2 | 57</title>
-  <meta name="description" content="Part 2 of the Agentic Automation Guide. Turn an authorized transcript into a structured workflow card with uncertainty, stop conditions, and an owner approval point." />
-  <meta name="author" content="Gera Yeremin" />
-  <meta property="og:title" content="Build a Reviewable Context Engine | Agentic Automation Part 2" />
-  <meta property="og:description" content="Turn authorized context into a structured workflow card. Keep uncertainty, stop conditions, and owner approval in the output." />
-  <meta property="og:url" content="https://why57.com/building-the-multi-llm-harness.html" />
-  <meta property="og:type" content="article" />
-  <link rel="icon" type="image/png" href="images/favicon_square.png" />
-  <link rel="apple-touch-icon" href="images/favicon_square.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
-  <link rel="stylesheet" href="content.css?v=1" />
-  <style>
-    .prototype-page{--page-indigo:#e04c28;--page-cyan:#ff7940;--page-peach:#ffc1ae;}
-    .prototype-page .nav-logo{margin-right:6px;}
-    .prototype-page .nav-links{gap:24px;}
-    .prototype-page .nav-cta{color:var(--amber);}
-    .prototype-page main{overflow:hidden;}
-    .prototype-hero{position:relative;padding:120px 0 60px;isolation:isolate;}
-    .prototype-hero::before{content:"";position:absolute;z-index:-1;inset:-120px 0 auto;height:500px;background:radial-gradient(circle at 78% 30%,rgba(224,76,40,.12),transparent 29%),radial-gradient(circle at 20% 15%,rgba(224,76,40,.1),transparent 32%);pointer-events:none;}
-    .prototype-title{font-size:clamp(2.5rem,5vw,4.5rem);font-weight:800;line-height:1.01;letter-spacing:-.05em;max-width:800px;margin:0 0 22px;}
-    .prototype-title em{font-style:normal;color:var(--page-cyan);}
-    .article-content { max-width: 720px; margin: 0 auto; font-size: 1.1rem; line-height: 1.75; color: var(--text); padding-bottom: 60px; }
-    .article-content p { margin-bottom: 24px; color: var(--muted); }
-    .article-content h2 { font-size: 2rem; letter-spacing: -0.03em; margin: 48px 0 24px; color: white; }
-    .article-content h3 { font-size: 1.5rem; margin: 36px 0 16px; color: white; }
-    .decision-board { margin: 40px 0; }
-    .nav-pagination { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid var(--border); }
-    .nav-pagination a { color: var(--amber); font-weight: 600; text-decoration: none; }
-    .nav-pagination a:hover { color: var(--orange); }
-    pre { background: #0a0a0f; padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); overflow-x: auto; font-size: 0.9rem; color: #ffc1ae; }
-    .source-notes { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--border); }
-    .source-notes h2 { margin-top: 0; }
-    .source-notes li, .source-notes p { font-size: .96rem; line-height: 1.7; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="analytics.js"></script>
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://why57.com/building-the-multi-llm-harness.html" />
+<title>Build a Reviewable Context Engine | Part 2 | 57</title>
+<meta name="description" content="Part 2 of the Agentic Automation Guide. Turn an authorized transcript into a structured workflow card with uncertainty, stop conditions, and an owner approval point." />
+<meta name="author" content="Gera Yeremin" />
+<meta property="og:title" content="Build a Reviewable Context Engine | Agentic Automation Part 2" />
+<meta property="og:description" content="Turn authorized context into a structured workflow card. Keep uncertainty, stop conditions, and owner approval in the output." />
+<meta property="og:url" content="https://why57.com/building-the-multi-llm-harness.html" />
+<meta property="og:type" content="article" />
+<meta name="theme-color" content="#07070D">
+<link rel="icon" type="image/png" href="images/favicon_square.png">
+<link rel="apple-touch-icon" href="images/favicon_square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="site/site.css?v=d36a7787">
+<link rel="stylesheet" href="site/pages/workflow-card.css?v=fc8ab93c">
+<script>document.documentElement.classList.add('js');addEventListener('pagereveal',e=>{try{if(!e.viewTransition||!sessionStorage.getItem('why57-title'))return;sessionStorage.removeItem('why57-title');const h=document.querySelector('#view h1');if(h){h.style.viewTransitionName='title';e.viewTransition.finished.finally(()=>h.style.viewTransitionName='')}}catch{}})</script>
 </head>
-<body class="prototype-page">
-  <div class="noise" aria-hidden="true"></div>
-  <header class="nav" id="nav">
-    <div class="nav-inner">
-      <a href="/" class="nav-logo" aria-label="57 home"><img src="images/57_wht_notext.png" alt="57" class="nav-logo-img" /></a>
-      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
-        <a href="agentic-automation-series.html" class="nav-link">Series Hub</a>
-        <a href="/#services" class="nav-link">Services</a>
-      </nav>
-      <a href="https://roi.why57.com/" class="nav-cta" data-cta-location="multi_llm_nav_roi">Calculate Automation ROI</a>
-      <button class="nav-burger" id="navBurger" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
-    </div>
-  </header>
-
-  <main>
-    <section class="prototype-hero">
-      <div class="container fade-up">
-        <div class="hero-badge">Part 2 of 3</div>
-        <h1 class="prototype-title">Build a Reviewable <em>Context Engine.</em></h1>
-        <div class="content-meta" style="margin-top:24px"><span><strong>Written by:</strong> Gera Yeremin</span><span><strong>Series:</strong> Agentic Automation</span></div>
-      </div>
-    </section>
-
-    <section class="section" style="padding-top:0;">
-      <div class="container fade-up delay-1">
-        <div class="article-content">
-          <p>Assume you have an authorized transcript or set of notes. It may be short or long; the important question is whether it contains a decision you can turn into a bounded piece of work.</p>
-          <p>A summary can be useful. It just does not tell you what the next step is, what information is missing, or which actions need an owner to approve.</p>
-
-          <h2>Building the Harness</h2>
-          <p>Start with one model and one job. Use a second model only when it gives you a specific advantage—such as a separate critique—not because a “multi-LLM” setup sounds sophisticated.</p>
-          <p>The useful output is a structured workflow card: the goal, allowed inputs, step sequence, uncertainty, stop conditions, and the person who owns the consequential decision.</p>
-
-          <div class="decision-board">
-            <div class="decision-board-head"><span>The Core Prompt</span><strong>Copy & Paste This</strong></div>
-            <p style="font-size: 1rem; color: var(--text); font-style: italic; border-left: 2px solid var(--page-cyan); padding-left: 16px; margin: 16px 0;">
-              "Review this authorized transcript for one narrow job: [Topic]. Extract only recommendations supported by the material. Create a reviewable workflow card with: goal, allowed inputs, steps, unknowns, stop conditions, and owner approval points.<br><br>
-              Do not send, publish, submit, change settings, or schedule anything. When the transcript is unclear, label the uncertainty instead of guessing."
-            </p>
-          </div>
-
-          <h2>The Workflow Card: From Talk to a Reviewable Method</h2>
-          <p>The point is not to make the browser act on an unreviewed transcript. The point is to give the owner a compact artifact they can inspect before a browser tool receives even a safe task.</p>
-          <p>Here is a synthetic example of a workflow card for a follow-up draft:</p>
-
-<pre><code>{
-  "workflow_name": "Follow-up draft review",
-  "allowed_inputs": ["approved opportunity notes", "owner-approved contact record"],
-  "steps": [
+<body data-page="workflow-card">
+<a class="skip" href="#view">Skip to the page</a>
+<header id="bar"><a href="./" aria-label="57, home"><svg viewBox="-1 -1 322 283"><path d="M124.4 217.4L120.5 220.1L120.2 220.6L120.2 221.2L120.4 221.5L151.5 278.9L151.7 279.2L152.2 279.5L152.8 279.5L153.1 279.4L153.6 279.0L318.5 1.8L318.7 1.2L318.6 0.9L318.4 0.4L317.8 0.1L317.5 0.0L163.6 0.0L163.3 0.1L162.8 0.4L162.5 0.9L162.4 1.2L162.4 48.7L162.6 49.3L163.0 49.7L163.6 49.9L231.8 49.9L152.7 183.3L150.0 188.7L146.9 193.7L144.1 197.9L141.5 201.2L138.8 204.4L135.3 208.1L131.6 211.6L128.4 214.3ZM2.0 0.0L1.4 0.2L1.0 0.6L0.8 1.1L1.0 1.8L60.5 112.3L60.9 112.7L61.5 112.9L68.6 112.7L72.8 112.4L77.0 112.7L81.0 113.5L83.7 114.3L86.3 115.3L88.8 116.5L91.1 118.0L93.4 119.6L96.5 122.4L98.3 124.5L100.0 126.7L102.2 130.2L103.4 132.7L104.3 135.3L105.4 139.4L105.9 143.5L105.9 147.7L105.4 151.8L104.8 154.5L103.5 158.5L101.6 162.2L99.3 165.7L96.7 168.8L93.6 171.6L91.3 173.3L87.7 175.4L83.9 177.0L81.3 177.9L77.2 178.7L74.4 179.0L71.6 179.0L71.1 179.4L70.8 179.9L74.2 226.5L74.3 226.9L74.7 227.4L75.3 227.6L78.2 227.5L84.2 226.9L90.0 225.8L95.8 224.4L99.6 223.2L103.3 221.8L108.7 219.4L114.0 216.5L119.1 213.3L122.3 211.0L125.4 208.6L129.8 204.5L133.9 200.2L137.7 195.6L140.1 192.4L142.3 189.1L145.2 183.9L147.8 178.6L150.0 173.0L151.2 169.3L152.3 165.4L153.5 159.6L154.3 153.6L154.6 149.7L154.7 145.7L154.5 139.8L153.8 133.8L152.8 128.0L151.3 122.2L150.0 118.4L147.8 112.9L145.3 107.5L142.3 102.3L139.0 97.4L135.3 92.7L131.2 88.3L126.9 84.2L123.9 81.6L120.7 79.2L115.8 75.9L110.6 73.0L105.2 70.4L99.6 68.2L95.9 67.0L92.0 66.0L90.7 63.8L83.6 49.7L155.6 49.7L156.2 49.5L156.6 49.1L156.8 48.5L156.8 1.2L156.6 0.6L156.2 0.2L155.6 0.0Z" fill="#EDEDEF" fill-rule="evenodd"></path></svg></a><nav aria-label="Main"><a href="./#cost">What it costs you</a><a href="./#stories">Stories</a><a href="./#people">Who we are</a><a href="./#how">How it works</a></nav><button class="b small" data-call><span>Book a call</span><i></i></button><button id="menuBtn" aria-label="Open the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M5 12h14M8 18h8" stroke="currentColor" stroke-width="2.6"/></svg></button></header>
+<main id="view" class="pg kit workflow-card"><div class="as-hd"><div><p class="kind"><a href="agentic-automation-series.html">Agentic automation</a>, part 2 of 3</p><h1>Build a reviewable context engine.</h1></div><div><p class="as-lead">Assume you have an authorized transcript or set of notes.</p><p class="by"><img src="site/media/gera.jpg" alt=""><span><b>Gera Yeremin</b>Last reviewed August 2, 2026</span></p></div></div>
+<figure class="as-fig as-hold"><canvas aria-hidden="true"></canvas><div class="as-stops"><h2>Follow-up draft review</h2><p>The work stops while any of these is true.</p><button role="switch" aria-checked="false" data-was="Contact details are unverified" data-now="Contact details verified"><span>Contact details are unverified</span><i></i></button><button role="switch" aria-checked="false" data-was="A claim lacks a source" data-now="Every claim has a source"><span>A claim lacks a source</span><i></i></button><button role="switch" aria-checked="false" data-was="The owner has not approved a send" data-now="The owner approved a send"><span>The owner has not approved a send</span><i></i></button></div><p class="as-out" role="status"></p><figcaption><span>A made-up workflow, to show the idea.</span></figcaption></figure>
+<article class="as-art"><aside><a class="more" href="agentic-automation-series.html">The whole series</a><ol><li><a href="recording-mentorship-for-ai.html"><small>Part 1</small>Capture the right context</a></li><li><a aria-current="page" href="building-the-multi-llm-harness.html"><small>Part 2</small>Build a reviewable workflow card</a></li><li><a href="browser-agents-and-token-economics.html"><small>Part 3</small>Test the browser step</a></li></ol><i class="as-read"></i></aside><div class="as-b"><p>It may be short or long; the important question is whether it contains a decision you can turn into a bounded piece of work.</p><p>A summary does not tell you what the next step is, what information is missing, or which actions need an owner to approve.</p>
+<h2>Building the harness</h2><p class="as-key">Start with one model and one job.</p><p>Use a second model only when it gives you a specific advantage—such as a separate critique—not because a <span class="as-nb">“multi-LLM”</span> setup sounds sophisticated.</p><p>The useful output is a structured workflow card: the goal, allowed inputs, step sequence, uncertainty, stop conditions, and the person who owns the consequential decision.</p>
+<div class="as-pr"><div><h3>The core prompt</h3><button class="b small" data-copy><span>Copy the prompt</span><i></i></button></div><p>“Review this authorized transcript for one narrow job: <mark>[Topic]</mark>. Extract only recommendations supported by the material. Create a reviewable workflow card with: goal, allowed inputs, steps, unknowns, stop conditions, and owner approval points.</p><p>Do not send, publish, submit, change settings, or schedule anything. When the transcript is unclear, label the uncertainty instead of guessing.”</p></div>
+<h2>The workflow card: from talk to a reviewable method</h2><p class="as-key">The point is to give the owner a compact artifact they can inspect before a browser tool receives even a safe task.</p><p>Here is a synthetic example of a workflow card for a follow-up draft:</p>
+<div class="as-two"><div class="as-wc" role="group" aria-label="The card, part by part"><button data-k="goal" aria-pressed="true"><b>The job</b><span>Follow-up draft review</span><code>"workflow_name": "Follow-up draft review"</code></button><button data-k="in" aria-pressed="false"><b>Allowed inputs</b><span>Approved opportunity notes and an owner-approved contact record</span><code>"allowed_inputs": ["approved opportunity notes", "owner-approved contact record"]</code></button><button data-k="steps" aria-pressed="false"><b>Steps</b><span>Extract the relevant facts, then draft the email, plain and specific</span><code>"steps": [
+    {"action": "extract_relevant_facts", "source": "approved notes"},
+    {"action": "draft_email", "tone": "plain and specific"}
+]</code></button><button data-k="unk" aria-pressed="false"><b>Unknowns</b><span>Flag them. Do not infer missing facts</span><code>{"action": "flag_unknowns", "rule": "do not infer missing facts"}</code></button><button data-k="stop" aria-pressed="false"><b>Stop if</b><span>Contact details are unverified, a claim lacks a source, or the owner has not approved a send</span><code>"stop_conditions": ["contact details are unverified", "claim lacks source", "owner has not approved a send"]</code></button><button data-k="own" aria-pressed="false"><b>The owner</b><span>Reviews the draft and decides whether to send</span><code>"owner_handoff": "Review the draft and decide whether to send."</code></button></div><div class="as-js"><p>What the AI reads</p><pre tabindex="0" aria-label="The same card as JSON"><span data-k="">{
+</span><span data-k="goal">  "workflow_name": "Follow-up draft review",
+</span><span data-k="in">  "allowed_inputs": ["approved opportunity notes", "owner-approved contact record"],
+</span><span data-k="steps">  "steps": [
     {"action": "extract_relevant_facts", "source": "approved notes"},
     {"action": "draft_email", "tone": "plain and specific"},
-    {"action": "flag_unknowns", "rule": "do not infer missing facts"}
-  ],
-  "stop_conditions": ["contact details are unverified", "claim lacks source", "owner has not approved a send"],
-  "owner_handoff": "Review the draft and decide whether to send."
-}</code></pre>
-
-          <p>A reusable skill makes the method visible. It does not make old advice current, and it does not eliminate the need to check live facts before a real action.</p>
-
-          <p>But why go through the effort of turning the transcript into this JSON file? Why not just pass the raw mentor transcript to the AI every single time you need to do the task?</p>
-          <p>Once a workflow is clear, you can measure whether its compact context is actually cheaper and easier to review than replaying the full transcript. Part 3 shows how to do that without inventing a benchmark.</p>
-
-          <section class="source-notes" aria-label="Sources, examples, and test notes">
-            <h2>Sources, examples, and test notes</h2>
-            <ol>
-              <li><a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener">OpenAI, A practical guide to building agents</a> — supports defining tools, guardrails, and human intervention before an agent takes high-risk actions. Source type: official documentation. Checked: 2026-08-02.</li>
-              <li><a href="https://airc.nist.gov/airmf-resources/airmf/5-sec-core/" target="_blank" rel="noopener">NIST AI RMF Core</a> — supports documenting task scope, knowledge limits, and oversight. Source type: standards guidance. Checked: 2026-08-02.</li>
-            </ol>
-            <p><strong>Example status:</strong> Synthetic. The JSON illustrates a review-only workflow; it has no live account access and cannot send or schedule a message.</p>
-            <p><strong>Last reviewed:</strong> 2026-08-02.</p>
-          </section>
-
-          <div class="nav-pagination">
-            <a href="recording-mentorship-for-ai.html">← Part 1: Capture the Right Context</a>
-            <a href="browser-agents-and-token-economics.html">Part 3: Measure Context Cost →</a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <a href="/" class="footer-logo" aria-label="57 home"><img src="images/57_wht_notext.png" alt="57" class="footer-logo-img" /></a>
-      <div class="footer-address"><span>57 Custom Software Development</span></div>
-      <p class="footer-copy">&copy; 2026 57. All rights reserved.</p>
-    </div>
-  </footer>
-  <script src="main.js"></script>
+</span><span data-k="unk">    {"action": "flag_unknowns", "rule": "do not infer missing facts"}
+</span><span data-k="steps">  ],
+</span><span data-k="stop">  "stop_conditions": ["contact details are unverified", "claim lacks source", "owner has not approved a send"],
+</span><span data-k="own">  "owner_handoff": "Review the draft and decide whether to send."
+</span><span data-k="">}</span></pre></div></div>
+<p class="as-key">A reusable skill makes the method visible.</p><p>You still check live facts before a real action.</p><p>But why go through the effort of turning the transcript into this JSON file? Why not just pass the raw mentor transcript to the AI every single time you need to do the task?</p><p>Once a workflow is clear, you can measure whether its compact context is actually cheaper and easier to review than replaying the full transcript. Part&nbsp;3 shows how.</p>
+<details class="as-src"><summary>Sources, examples, and test notes</summary><p><a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener">OpenAI, A practical guide to building agents</a> — supports defining tools, guardrails, and human intervention before an agent takes high-risk actions. Source type: official documentation. Checked: 2026-08-02.</p><p><a href="https://airc.nist.gov/airmf-resources/airmf/5-sec-core/" target="_blank" rel="noopener">NIST AI RMF Core</a> — supports documenting task scope, knowledge limits, and oversight. Source type: standards guidance. Checked: 2026-08-02.</p><p><b>Example status:</b> Synthetic. The JSON illustrates a review-only workflow; it has no live account access and cannot send or schedule a message.</p><p><b>Last reviewed:</b> 2026-08-02.</p></details></div></article><section class="pc"><canvas class="tie" aria-hidden="true"></canvas><div><h2 class="r">Which job would you hand over?</h2><p class="sub r">Bring one workflow to a call. We’ll write down what has to stop it.</p><div class="acts"><button class="b" data-call><span>Book a call</span><i></i></button></div></div></section><a class="nx" href="browser-agents-and-token-economics.html"><small>Part 3</small><span>Test the browser <em>step<i></i></em></span></a></main>
+<footer><div><svg viewBox="-1 -1 322 283" fill="currentColor" aria-hidden="true"><path d="M124.4 217.4L120.5 220.1L120.2 220.6L120.2 221.2L120.4 221.5L151.5 278.9L151.7 279.2L152.2 279.5L152.8 279.5L153.1 279.4L153.6 279.0L318.5 1.8L318.7 1.2L318.6 0.9L318.4 0.4L317.8 0.1L317.5 0.0L163.6 0.0L163.3 0.1L162.8 0.4L162.5 0.9L162.4 1.2L162.4 48.7L162.6 49.3L163.0 49.7L163.6 49.9L231.8 49.9L152.7 183.3L150.0 188.7L146.9 193.7L144.1 197.9L141.5 201.2L138.8 204.4L135.3 208.1L131.6 211.6L128.4 214.3ZM2.0 0.0L1.4 0.2L1.0 0.6L0.8 1.1L1.0 1.8L60.5 112.3L60.9 112.7L61.5 112.9L68.6 112.7L72.8 112.4L77.0 112.7L81.0 113.5L83.7 114.3L86.3 115.3L88.8 116.5L91.1 118.0L93.4 119.6L96.5 122.4L98.3 124.5L100.0 126.7L102.2 130.2L103.4 132.7L104.3 135.3L105.4 139.4L105.9 143.5L105.9 147.7L105.4 151.8L104.8 154.5L103.5 158.5L101.6 162.2L99.3 165.7L96.7 168.8L93.6 171.6L91.3 173.3L87.7 175.4L83.9 177.0L81.3 177.9L77.2 178.7L74.4 179.0L71.6 179.0L71.1 179.4L70.8 179.9L74.2 226.5L74.3 226.9L74.7 227.4L75.3 227.6L78.2 227.5L84.2 226.9L90.0 225.8L95.8 224.4L99.6 223.2L103.3 221.8L108.7 219.4L114.0 216.5L119.1 213.3L122.3 211.0L125.4 208.6L129.8 204.5L133.9 200.2L137.7 195.6L140.1 192.4L142.3 189.1L145.2 183.9L147.8 178.6L150.0 173.0L151.2 169.3L152.3 165.4L153.5 159.6L154.3 153.6L154.6 149.7L154.7 145.7L154.5 139.8L153.8 133.8L152.8 128.0L151.3 122.2L150.0 118.4L147.8 112.9L145.3 107.5L142.3 102.3L139.0 97.4L135.3 92.7L131.2 88.3L126.9 84.2L123.9 81.6L120.7 79.2L115.8 75.9L110.6 73.0L105.2 70.4L99.6 68.2L95.9 67.0L92.0 66.0L90.7 63.8L83.6 49.7L155.6 49.7L156.2 49.5L156.6 49.1L156.8 48.5L156.8 1.2L156.6 0.6L156.2 0.2L155.6 0.0Z" fill="#EDEDEF" fill-rule="evenodd"></path></svg>Custom software from<br>Sonoma County, California</div>
+<div><h3>Client stories</h3><a href="case-studies/dent-experts-storm-ops-flow.html">Dent Experts</a><a href="case-studies/health-for-california-review-engine.html">Health for California</a><h3>Gera’s earlier work</h3><a href="case-studies/nuvolum-deployment-platform.html">Nuvolum</a><a href="case-studies/drivesavers-seo-overhaul.html">DriveSavers</a><a href="case-studies/ux-owl-sonoma-attorneys.html">UX Owl</a></div>
+<div><h3>Guides</h3><a href="ai-app-prototype-to-production.html">AI prototype to production</a><a href="ai-prototype-readiness-security-checklist.html">AI readiness checklist</a><a href="ai-prototype-repair-rebuild-cost.html">Repair or rebuild</a><a href="agentic-automation-series.html">Agentic automation</a><a href="sonoma-county-software-development.html">Sonoma County</a><a href="bay-area-business-automation.html">Bay Area</a><a href="silicon-valley-software-consulting.html">Silicon Valley</a></div>
+<div><h3>57</h3><a href="https://roi.why57.com/" target="_blank" rel="noopener" data-roi-link="footer">ROI calculator</a><a href="government-capabilities.html">Government</a><a href="ai-execution-cookbook.html">AI Executive CookBook</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><span>© 2026 57</span></div></footer>
+<div id="dock" role="region" aria-label="Voice clip"><p id="cc"></p><div class="pill"><button class="pp" id="dp" aria-label="Pause"></button><div class="wv"><svg viewBox="0 0 285 28" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="Position in the clip"></div><time id="dt"></time><button class="ic t" id="cb" aria-pressed="true" aria-label="Captions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M6.5 12h4M13.5 12h4M6.5 15.4h7"/></svg></button><button class="ic x" id="dx" aria-label="Close the player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div></div>
+<dialog id="menu" tabindex="-1" aria-label="Menu"><button class="x" data-close aria-label="Close the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4"/></svg></button><nav><a href="./#cost">What it costs you</a><a href="./#stories">Stories</a><a href="./#people">Who we are</a><a href="./#how">How it works</a><a href="./#ask">Questions</a><button class="b" data-call><span>Book a call</span><i></i></button></nav></dialog>
+<dialog id="call" tabindex="-1" aria-labelledby="ct"><button class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4"/></svg></button><form data-success-target="#s2">
+<div id="s1"><h2 id="ct">What keeps getting stuck?</h2><p>Pick the closest one, or say it your way.</p><div class="chips"></div><label class="sr" for="job">Describe the job</label><textarea id="job" name="job" maxlength="900" placeholder="Every Friday I copy the same orders into three different places."></textarea><label class="ck" id="ckl" for="ck"><input type="checkbox" id="ck" name="estimate"><span></span></label><div class="acts"><button class="b" id="go2" type="submit"><span>Pick a time</span><i></i></button></div></div>
+<div id="s2" hidden><h2 tabindex="-1">Now pick a time.</h2><p>It’s free and takes 30 minutes. Opening the calendar copies your note. Paste it into the booking, so Gera reads it before you talk.</p><p id="note"></p><div class="acts"><a class="b" id="book" href="https://calendar.app.google/93NLV73sQd1DXuUB6" target="_blank" rel="noopener"><span>Open the calendar</span><i></i></a><button type="button" class="more" id="back1" style="text-decoration:underline">Change the note</button></div><p id="copied" role="status"></p></div></form></dialog>
+<script src="site/site.js?v=c3eb5cce"></script>
+<script src="site/pages/workflow-card.js?v=8a599190"></script>
 </body>
 </html>

@@ -1,162 +1,55 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-root="">
 <head>
-  <script src="analytics.js"></script>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="index,follow,max-image-preview:large" />
-  <link rel="canonical" href="https://why57.com/browser-agents-and-token-economics.html" />
-  <title>Measure Context Cost & Test the Browser | Part 3 | 57</title>
-  <meta name="description" content="Part 3 of the Agentic Automation Guide. Measure the context cost of a reusable workflow, then test browser tools against a safe task card—not a brand ranking." />
-  <meta name="author" content="Gera Yeremin" />
-  <meta property="og:title" content="Measure Context Cost & Test the Browser | Agentic Automation Part 3" />
-  <meta property="og:description" content="Measure context cost with your own inputs, then score browser tools on a safe task card with explicit stop conditions and human review." />
-  <meta property="og:image" content="https://why57.com/images/ai-executive-os-social-card.png" />
-  <meta property="og:url" content="https://why57.com/browser-agents-and-token-economics.html" />
-  <meta property="og:type" content="article" />
-  <link rel="icon" type="image/png" href="images/favicon_square.png" />
-  <link rel="apple-touch-icon" href="images/favicon_square.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
-  <link rel="stylesheet" href="content.css?v=1" />
-  <style>
-    .prototype-page{--page-indigo:#e04c28;--page-cyan:#ff7940;--page-peach:#ffc1ae;}
-    .prototype-page .nav-logo{margin-right:6px;}
-    .prototype-page .nav-links{gap:24px;}
-    .prototype-page .nav-cta{color:var(--amber);}
-    .prototype-page main{overflow:hidden;}
-    .prototype-hero{position:relative;padding:120px 0 60px;isolation:isolate;}
-    .prototype-hero::before{content:"";position:absolute;z-index:-1;inset:-120px 0 auto;height:500px;background:radial-gradient(circle at 78% 30%,rgba(224,76,40,.12),transparent 29%),radial-gradient(circle at 20% 15%,rgba(224,76,40,.1),transparent 32%);pointer-events:none;}
-    .prototype-title{font-size:clamp(2.5rem,5vw,4.5rem);font-weight:800;line-height:1.01;letter-spacing:-.05em;max-width:800px;margin:0 0 22px;}
-    .prototype-title em{font-style:normal;color:var(--page-indigo);}
-    .article-content { max-width: 720px; margin: 0 auto; font-size: 1.1rem; line-height: 1.75; color: var(--text); padding-bottom: 60px; }
-    .article-content p { margin-bottom: 24px; color: var(--muted); }
-    .article-content h2 { font-size: 2rem; letter-spacing: -0.03em; margin: 48px 0 24px; color: white; }
-    .article-content h3 { font-size: 1.5rem; margin: 36px 0 16px; color: white; }
-    .article-content img { width: 100%; border-radius: 12px; margin: 32px 0; border: 1px solid rgba(255,255,255,0.1); }
-    table { width: 100%; border-collapse: collapse; margin: 30px 0; font-size: 0.95rem; }
-    th, td { padding: 14px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--muted); }
-    th { color: white; font-weight: 600; border-bottom: 2px solid rgba(255,255,255,0.2); }
-    .nav-pagination { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid var(--border); }
-    .nav-pagination a { color: var(--amber); font-weight: 600; text-decoration: none; }
-    .nav-pagination a:hover { color: var(--orange); }
-    .ranking-list { list-style: none; padding: 0; }
-    .ranking-list li { margin-bottom: 24px; padding: 20px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 12px; }
-    .ranking-list h3 { margin-top: 0; color: var(--amber); }
-    .source-notes { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--border); }
-    .source-notes h2 { margin-top: 0; }
-    .source-notes li, .source-notes p { font-size: .96rem; line-height: 1.7; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="analytics.js"></script>
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://why57.com/browser-agents-and-token-economics.html" />
+<title>Measure Context Cost & Test the Browser | Part 3 | 57</title>
+<meta name="description" content="Part 3 of the Agentic Automation Guide. Measure the context cost of a reusable workflow, then test browser tools against a safe task card—not a brand ranking." />
+<meta name="author" content="Gera Yeremin" />
+<meta property="og:title" content="Measure Context Cost & Test the Browser | Agentic Automation Part 3" />
+<meta property="og:description" content="Measure context cost with your own inputs, then score browser tools on a safe task card with explicit stop conditions and human review." />
+<meta property="og:image" content="https://why57.com/images/ai-executive-os-social-card.png" />
+<meta property="og:url" content="https://why57.com/browser-agents-and-token-economics.html" />
+<meta property="og:type" content="article" />
+<meta name="theme-color" content="#07070D">
+<link rel="icon" type="image/png" href="images/favicon_square.png">
+<link rel="apple-touch-icon" href="images/favicon_square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="site/site.css?v=d36a7787">
+<link rel="stylesheet" href="site/pages/context-cost.css?v=7a522c07">
+<script>document.documentElement.classList.add('js');addEventListener('pagereveal',e=>{try{if(!e.viewTransition||!sessionStorage.getItem('why57-title'))return;sessionStorage.removeItem('why57-title');const h=document.querySelector('#view h1');if(h){h.style.viewTransitionName='title';e.viewTransition.finished.finally(()=>h.style.viewTransitionName='')}}catch{}})</script>
 </head>
-<body class="prototype-page">
-  <div class="noise" aria-hidden="true"></div>
-  <header class="nav" id="nav">
-    <div class="nav-inner">
-      <a href="/" class="nav-logo" aria-label="57 home"><img src="images/57_wht_notext.png" alt="57" class="nav-logo-img" /></a>
-      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
-        <a href="agentic-automation-series.html" class="nav-link">Series Hub</a>
-        <a href="/#services" class="nav-link">Services</a>
-      </nav>
-      <a href="https://roi.why57.com/" class="nav-cta" data-cta-location="browser_agents_nav_roi">Calculate Automation ROI</a>
-      <button class="nav-burger" id="navBurger" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
-    </div>
-  </header>
-
-  <main>
-    <section class="prototype-hero">
-      <div class="container fade-up">
-        <div class="hero-badge">Part 3 of 3</div>
-        <h1 class="prototype-title">Measure Context Cost & <em>Test the Browser.</em></h1>
-        <div class="content-meta" style="margin-top:24px"><span><strong>Written by:</strong> Gera Yeremin</span><span><strong>Series:</strong> Agentic Automation</span></div>
-      </div>
-    </section>
-
-    <section class="section" style="padding-top:0;">
-      <div class="container fade-up delay-1">
-        <div class="article-content">
-          <p>Why turn a useful workflow into a reusable skill instead of pasting the whole transcript every time? There can be a real cost and review benefit—but only if you measure your own task rather than repeat somebody else’s token math.</p>
-
-          <p><strong>Start by separating reusable instructions from current task data.</strong></p>
-
-          <h2>The Token Economics of AI</h2>
-          <p>A long source may be necessary once to understand the work. Reusing it blindly can add irrelevant context and make errors harder to spot. A compact workflow card should hold the stable method, while each run receives only the current facts it needs.</p>
-          <p>The numbers below are an <strong>illustrative calculation</strong>, not a vendor benchmark or a promise about cost, speed, or accuracy. Replace them with your measured input lengths, model pricing, and task results.</p>
-
-          <table>
-            <thead>
-              <tr>
-                <th>Workflow Type</th>
-                <th>One-time setup</th>
-                <th>Context per run</th>
-                <th>Illustrative total, 50 runs</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Repeat full context</strong></td>
-                <td>0</td>
-                <td>13,000</td>
-                <td><strong style="color:white;">650,000 Tokens</strong></td>
-              </tr>
-              <tr>
-                <td><strong>Reusable workflow card</strong></td>
-                <td>12,000</td>
-                <td>1,700</td>
-                <td><strong style="color:var(--page-cyan);">97,000 Tokens</strong></td>
-              </tr>
-            </tbody>
-          </table>
-
-          <p>In this synthetic example, the compact workflow uses about <strong>85% fewer input tokens</strong> across 50 runs: 650,000 versus 97,000. Your result will change with transcript length, current task data, model behavior, and how much review the job needs. Token reduction alone is not proof that the workflow is correct.</p>
-
-          <h2>Choose a harness by the task, not the brand</h2>
-          <p>I am not publishing a universal ranking here. Browser capability changes quickly, and a useful comparison needs the same allowed domains, account state, task, completion check, and recovery rule for every candidate.</p>
-
-          <ul class="ranking-list">
-            <li>
-              <h3>1. Start with a safe task card</h3>
-              <p>Use a low-risk, reversible task: collect a public page field, prepare a draft without sending it, or compare a displayed value against an approved source. Name the allowed site, starting state, completion check, and stop condition.</p>
-            </li>
-            <li>
-              <h3>2. Score observed behavior</h3>
-              <p>Record whether it completed the task, used only permitted information, recognized uncertainty, recovered from a harmless failure, and produced evidence a person could verify. Repeat the same task card before drawing a conclusion.</p>
-            </li>
-            <li>
-              <h3>3. Keep the owner at the consequential step</h3>
-              <p>Do not use the evaluation to grant broader authority. The owner still reviews before sending, publishing, purchasing, submitting, changing settings, or representing the business.</p>
-            </li>
-          </ul>
-
-          <p><strong>The practical move is smaller:</strong> capture the method, test one safe browser step, record the evidence, and expand only when the owner can verify the result.</p>
-
-          <section class="source-notes" aria-label="Sources, examples, and test notes">
-            <h2>Sources, examples, and test notes</h2>
-            <ol>
-              <li><a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener">OpenAI, A practical guide to building agents</a> — supports assessing tool risk, adding guardrails, and using human intervention for high-risk actions. Source type: official documentation. Checked: 2026-08-02.</li>
-              <li><a href="https://airc.nist.gov/airmf-resources/airmf/5-sec-core/" target="_blank" rel="noopener">NIST AI RMF Core</a> — supports documenting the task, expected benefits and limits, and human oversight. Source type: standards guidance. Checked: 2026-08-02.</li>
-            </ol>
-            <p><strong>Original calculation:</strong> Synthetic 50-run example: raw context = (12,000 transcript + 1,000 task tokens) × 50; compact workflow = 12,000 setup tokens + (700 workflow + 1,000 task tokens) × 50. It is not a product comparison, cost quote, or measured benchmark.</p>
-            <p><strong>Last reviewed:</strong> 2026-08-02.</p>
-          </section>
-
-          <div class="nav-pagination">
-            <a href="building-the-multi-llm-harness.html">← Part 2: Build the Workflow Card</a>
-            <a href="agentic-automation-series.html">Back to Hub →</a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <a href="/" class="footer-logo" aria-label="57 home"><img src="images/57_wht_notext.png" alt="57" class="footer-logo-img" /></a>
-      <div class="footer-address"><span>57 Custom Software Development</span></div>
-      <p class="footer-copy">&copy; 2026 57. All rights reserved.</p>
-    </div>
-  </footer>
-  <script src="main.js"></script>
+<body data-page="context-cost">
+<a class="skip" href="#view">Skip to the page</a>
+<header id="bar"><a href="./" aria-label="57, home"><svg viewBox="-1 -1 322 283"><path d="M124.4 217.4L120.5 220.1L120.2 220.6L120.2 221.2L120.4 221.5L151.5 278.9L151.7 279.2L152.2 279.5L152.8 279.5L153.1 279.4L153.6 279.0L318.5 1.8L318.7 1.2L318.6 0.9L318.4 0.4L317.8 0.1L317.5 0.0L163.6 0.0L163.3 0.1L162.8 0.4L162.5 0.9L162.4 1.2L162.4 48.7L162.6 49.3L163.0 49.7L163.6 49.9L231.8 49.9L152.7 183.3L150.0 188.7L146.9 193.7L144.1 197.9L141.5 201.2L138.8 204.4L135.3 208.1L131.6 211.6L128.4 214.3ZM2.0 0.0L1.4 0.2L1.0 0.6L0.8 1.1L1.0 1.8L60.5 112.3L60.9 112.7L61.5 112.9L68.6 112.7L72.8 112.4L77.0 112.7L81.0 113.5L83.7 114.3L86.3 115.3L88.8 116.5L91.1 118.0L93.4 119.6L96.5 122.4L98.3 124.5L100.0 126.7L102.2 130.2L103.4 132.7L104.3 135.3L105.4 139.4L105.9 143.5L105.9 147.7L105.4 151.8L104.8 154.5L103.5 158.5L101.6 162.2L99.3 165.7L96.7 168.8L93.6 171.6L91.3 173.3L87.7 175.4L83.9 177.0L81.3 177.9L77.2 178.7L74.4 179.0L71.6 179.0L71.1 179.4L70.8 179.9L74.2 226.5L74.3 226.9L74.7 227.4L75.3 227.6L78.2 227.5L84.2 226.9L90.0 225.8L95.8 224.4L99.6 223.2L103.3 221.8L108.7 219.4L114.0 216.5L119.1 213.3L122.3 211.0L125.4 208.6L129.8 204.5L133.9 200.2L137.7 195.6L140.1 192.4L142.3 189.1L145.2 183.9L147.8 178.6L150.0 173.0L151.2 169.3L152.3 165.4L153.5 159.6L154.3 153.6L154.6 149.7L154.7 145.7L154.5 139.8L153.8 133.8L152.8 128.0L151.3 122.2L150.0 118.4L147.8 112.9L145.3 107.5L142.3 102.3L139.0 97.4L135.3 92.7L131.2 88.3L126.9 84.2L123.9 81.6L120.7 79.2L115.8 75.9L110.6 73.0L105.2 70.4L99.6 68.2L95.9 67.0L92.0 66.0L90.7 63.8L83.6 49.7L155.6 49.7L156.2 49.5L156.6 49.1L156.8 48.5L156.8 1.2L156.6 0.6L156.2 0.2L155.6 0.0Z" fill="#EDEDEF" fill-rule="evenodd"></path></svg></a><nav aria-label="Main"><a href="./#cost">What it costs you</a><a href="./#stories">Stories</a><a href="./#people">Who we are</a><a href="./#how">How it works</a></nav><button class="b small" data-call><span>Book a call</span><i></i></button><button id="menuBtn" aria-label="Open the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M5 12h14M8 18h8" stroke="currentColor" stroke-width="2.6"/></svg></button></header>
+<main id="view" class="pg kit context-cost"><div class="as-hd"><div><p class="kind"><a href="agentic-automation-series.html">Agentic automation</a>, part 3 of 3</p><h1>Measure context cost & test the browser.</h1></div><div><p class="as-lead">Why turn a useful workflow into a reusable skill instead of pasting the whole transcript every time?</p><p class="by"><img src="site/media/gera.jpg" alt=""><span><b>Gera Yeremin</b>Last reviewed August 2, 2026</span></p></div></div>
+<figure class="as-fig as-tok"><div class="as-n as-up"><p>Repeat full context</p><b data-x></b><small>tokens</small></div><canvas role="img" aria-label="Total tokens after each run. After 50 runs, repeating the full context uses 650,000 tokens and the reusable workflow card uses 97,000."></canvas><div class="as-n as-dn"><p>Reusable workflow card</p><b data-y></b><small>tokens, <span data-p></span></small></div><div class="as-ctl"><label for="runs">After <output for="runs"></output></label><input type="range" id="runs" min="1" max="50" value="1"></div><figcaption><span>Each triangle is 1,000 tokens. Each column is one run. The tall white column is the one-time setup. An illustrative calculation.</span></figcaption></figure>
+<article class="as-art"><aside><a class="more" href="agentic-automation-series.html">The whole series</a><ol><li><a href="recording-mentorship-for-ai.html"><small>Part 1</small>Capture the right context</a></li><li><a href="building-the-multi-llm-harness.html"><small>Part 2</small>Build a reviewable workflow card</a></li><li><a aria-current="page" href="browser-agents-and-token-economics.html"><small>Part 3</small>Test the browser step</a></li></ol><i class="as-read"></i></aside><div class="as-b"><div class="as-low"><p>Why turn a useful workflow into a reusable skill instead of pasting the whole transcript every time?</p><p class="by"><img src="site/media/gera.jpg" alt=""><span><b>Gera Yeremin</b>Last reviewed August 2, 2026</span></p></div><p>It can cost less and be easier to review. Measure it on your own task.</p><p><b>Start by separating reusable instructions from current task data.</b></p>
+<h2>The token economics of AI</h2><p>A long source may be necessary once to understand the work. Reusing it blindly can add irrelevant context and make errors harder to spot.</p><p class="as-key">A compact workflow card should hold the stable method, while each run receives only the current facts it needs.</p><p>The numbers below are an <b>illustrative calculation</b>. Replace them with your measured input lengths, model pricing, and task results.</p>
+<table class="as-tb"><thead><tr><th>Workflow type</th><th>One-time setup</th><th>Context per run</th><th>Illustrative total, 50 runs</th></tr></thead><tbody><tr><th>Repeat full context</th><td data-l="One-time setup">0</td><td data-l="Context per run">13,000</td><td data-l="Illustrative total, 50 runs"><b>650,000 tokens</b></td></tr><tr><th>Reusable workflow card</th><td data-l="One-time setup">12,000</td><td data-l="Context per run">1,700</td><td data-l="Illustrative total, 50 runs"><b>97,000 tokens</b></td></tr></tbody></table>
+<p>In this synthetic example, the compact workflow uses about <b>85% fewer input tokens</b> across 50 runs: 650,000 versus 97,000. Your result will depend on your own task. Fewer tokens only help if the work is still right.</p>
+<h2>Choose a harness by the task, not the brand</h2><p>Browser capability changes quickly, so there is no ranking here. A useful comparison needs the same allowed domains, account state, task, completion check, and recovery rule for every candidate.</p>
+<div class="as-br"><div class="as-w"><div class="as-bar"><i></i><i></i><i></i><span>crm.example.com</span></div><div class="as-pg"><p class="as-f"><small>To</small><span data-f="0"></span></p><p class="as-f"><small>About</small><span data-f="1"></span></p><p class="as-f as-fb"><small>Draft</small><span data-f="2"></span></p><button class="as-send" type="button">Send</button></div><svg class="as-cur" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 9-7 2-3 7z" fill="#fff" stroke="#07070d" stroke-width="1.4"/></svg></div><div class="as-sc"><h3>What to record</h3><ol><li><i></i>Completed the task</li><li><i></i>Used only permitted information</li><li><i></i>Recognized uncertainty</li><li><i></i>Recovered from a harmless failure</li><li><i></i>Produced evidence a person could verify</li></ol><p role="status"></p><button class="more" data-again>Run it again</button></div></div>
+<h3>1. Start with a safe task card</h3><p>Use a low-risk, reversible task: collect a public page field, prepare a draft without sending it, or compare a displayed value against an approved source. Name the allowed site, starting state, completion check, and stop condition.</p>
+<h3>2. Score observed behavior</h3><p>Record whether it completed the task, used only permitted information, recognized uncertainty, recovered from a harmless failure, and produced evidence a person could verify. Repeat the same task card before drawing a conclusion.</p>
+<h3>3. Keep the owner at the consequential step</h3><p>The owner still reviews before sending, publishing, purchasing, submitting, changing settings, or representing the business.</p>
+<p class="as-key"><b>The practical move is smaller:</b> capture the method, test one safe browser step, record the evidence, and expand only when the owner can verify the result.</p>
+<details class="as-src"><summary>Sources, examples, and test notes</summary><p><a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener">OpenAI, A practical guide to building agents</a> — supports assessing tool risk, adding guardrails, and using human intervention for high-risk actions. Source type: official documentation. Checked: 2026-08-02.</p><p><a href="https://airc.nist.gov/airmf-resources/airmf/5-sec-core/" target="_blank" rel="noopener">NIST AI RMF Core</a> — supports documenting the task, expected benefits and limits, and human oversight. Source type: standards guidance. Checked: 2026-08-02.</p><p><b>Original calculation:</b> Synthetic 50-run example: raw context = (12,000 transcript + 1,000 task tokens) × 50; compact workflow = 12,000 setup tokens + (700 workflow + 1,000 task tokens) × 50. It is not a product comparison, cost quote, or measured benchmark.</p><p><b>Last reviewed:</b> 2026-08-02.</p></details></div></article><section class="pc"><canvas class="tie" aria-hidden="true"></canvas><div><h2 class="r">Paying for the same words twice?</h2><p class="sub r">Bring one task you repeat. We’ll work out what it really takes.</p><div class="acts"><button class="b" data-call><span>Book a call</span><i></i></button></div></div></section><a class="nx" href="agentic-automation-series.html"><small>Back to</small><span>The whole <em>series<i></i></em></span></a></main>
+<footer><div><svg viewBox="-1 -1 322 283" fill="currentColor" aria-hidden="true"><path d="M124.4 217.4L120.5 220.1L120.2 220.6L120.2 221.2L120.4 221.5L151.5 278.9L151.7 279.2L152.2 279.5L152.8 279.5L153.1 279.4L153.6 279.0L318.5 1.8L318.7 1.2L318.6 0.9L318.4 0.4L317.8 0.1L317.5 0.0L163.6 0.0L163.3 0.1L162.8 0.4L162.5 0.9L162.4 1.2L162.4 48.7L162.6 49.3L163.0 49.7L163.6 49.9L231.8 49.9L152.7 183.3L150.0 188.7L146.9 193.7L144.1 197.9L141.5 201.2L138.8 204.4L135.3 208.1L131.6 211.6L128.4 214.3ZM2.0 0.0L1.4 0.2L1.0 0.6L0.8 1.1L1.0 1.8L60.5 112.3L60.9 112.7L61.5 112.9L68.6 112.7L72.8 112.4L77.0 112.7L81.0 113.5L83.7 114.3L86.3 115.3L88.8 116.5L91.1 118.0L93.4 119.6L96.5 122.4L98.3 124.5L100.0 126.7L102.2 130.2L103.4 132.7L104.3 135.3L105.4 139.4L105.9 143.5L105.9 147.7L105.4 151.8L104.8 154.5L103.5 158.5L101.6 162.2L99.3 165.7L96.7 168.8L93.6 171.6L91.3 173.3L87.7 175.4L83.9 177.0L81.3 177.9L77.2 178.7L74.4 179.0L71.6 179.0L71.1 179.4L70.8 179.9L74.2 226.5L74.3 226.9L74.7 227.4L75.3 227.6L78.2 227.5L84.2 226.9L90.0 225.8L95.8 224.4L99.6 223.2L103.3 221.8L108.7 219.4L114.0 216.5L119.1 213.3L122.3 211.0L125.4 208.6L129.8 204.5L133.9 200.2L137.7 195.6L140.1 192.4L142.3 189.1L145.2 183.9L147.8 178.6L150.0 173.0L151.2 169.3L152.3 165.4L153.5 159.6L154.3 153.6L154.6 149.7L154.7 145.7L154.5 139.8L153.8 133.8L152.8 128.0L151.3 122.2L150.0 118.4L147.8 112.9L145.3 107.5L142.3 102.3L139.0 97.4L135.3 92.7L131.2 88.3L126.9 84.2L123.9 81.6L120.7 79.2L115.8 75.9L110.6 73.0L105.2 70.4L99.6 68.2L95.9 67.0L92.0 66.0L90.7 63.8L83.6 49.7L155.6 49.7L156.2 49.5L156.6 49.1L156.8 48.5L156.8 1.2L156.6 0.6L156.2 0.2L155.6 0.0Z" fill="#EDEDEF" fill-rule="evenodd"></path></svg>Custom software from<br>Sonoma County, California</div>
+<div><h3>Client stories</h3><a href="case-studies/dent-experts-storm-ops-flow.html">Dent Experts</a><a href="case-studies/health-for-california-review-engine.html">Health for California</a><h3>Gera’s earlier work</h3><a href="case-studies/nuvolum-deployment-platform.html">Nuvolum</a><a href="case-studies/drivesavers-seo-overhaul.html">DriveSavers</a><a href="case-studies/ux-owl-sonoma-attorneys.html">UX Owl</a></div>
+<div><h3>Guides</h3><a href="ai-app-prototype-to-production.html">AI prototype to production</a><a href="ai-prototype-readiness-security-checklist.html">AI readiness checklist</a><a href="ai-prototype-repair-rebuild-cost.html">Repair or rebuild</a><a href="agentic-automation-series.html">Agentic automation</a><a href="sonoma-county-software-development.html">Sonoma County</a><a href="bay-area-business-automation.html">Bay Area</a><a href="silicon-valley-software-consulting.html">Silicon Valley</a></div>
+<div><h3>57</h3><a href="https://roi.why57.com/" target="_blank" rel="noopener" data-roi-link="footer">ROI calculator</a><a href="government-capabilities.html">Government</a><a href="ai-execution-cookbook.html">AI Executive CookBook</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><span>© 2026 57</span></div></footer>
+<div id="dock" role="region" aria-label="Voice clip"><p id="cc"></p><div class="pill"><button class="pp" id="dp" aria-label="Pause"></button><div class="wv"><svg viewBox="0 0 285 28" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="Position in the clip"></div><time id="dt"></time><button class="ic t" id="cb" aria-pressed="true" aria-label="Captions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M6.5 12h4M13.5 12h4M6.5 15.4h7"/></svg></button><button class="ic x" id="dx" aria-label="Close the player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div></div>
+<dialog id="menu" tabindex="-1" aria-label="Menu"><button class="x" data-close aria-label="Close the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4"/></svg></button><nav><a href="./#cost">What it costs you</a><a href="./#stories">Stories</a><a href="./#people">Who we are</a><a href="./#how">How it works</a><a href="./#ask">Questions</a><button class="b" data-call><span>Book a call</span><i></i></button></nav></dialog>
+<dialog id="call" tabindex="-1" aria-labelledby="ct"><button class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4"/></svg></button><form data-success-target="#s2">
+<div id="s1"><h2 id="ct">What keeps getting stuck?</h2><p>Pick the closest one, or say it your way.</p><div class="chips"></div><label class="sr" for="job">Describe the job</label><textarea id="job" name="job" maxlength="900" placeholder="Every Friday I copy the same orders into three different places."></textarea><label class="ck" id="ckl" for="ck"><input type="checkbox" id="ck" name="estimate"><span></span></label><div class="acts"><button class="b" id="go2" type="submit"><span>Pick a time</span><i></i></button></div></div>
+<div id="s2" hidden><h2 tabindex="-1">Now pick a time.</h2><p>It’s free and takes 30 minutes. Opening the calendar copies your note. Paste it into the booking, so Gera reads it before you talk.</p><p id="note"></p><div class="acts"><a class="b" id="book" href="https://calendar.app.google/93NLV73sQd1DXuUB6" target="_blank" rel="noopener"><span>Open the calendar</span><i></i></a><button type="button" class="more" id="back1" style="text-decoration:underline">Change the note</button></div><p id="copied" role="status"></p></div></form></dialog>
+<script src="site/site.js?v=c3eb5cce"></script>
+<script src="site/pages/context-cost.js?v=6c952c47"></script>
 </body>
 </html>
