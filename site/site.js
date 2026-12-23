@@ -149,8 +149,9 @@ const by=(d,m)=>`<p class="by"><img src="${ROOT}site/media/gera.jpg" alt=""><spa
 const pick=(root,btns,fn)=>{btns.forEach((b,i)=>b.onclick=()=>{btns.forEach(x=>x.setAttribute('aria-pressed',x===b));fn(i)})};
 function page(id){const P=PAGES[id];if(vc)vc.dead=true;vc=ctl();const c=vc,K=kit(id);view.className='pg '+(P.kit?'kit ':'')+id+(P.lite?' paper':'');if(!view.firstElementChild)view.innerHTML=P.html(K);fixLinks(view);try{P.on?.(view,K);$$('.tie',view).forEach(e=>tie(K,e))}catch(e){console.error(e)}
   eyes?.disconnect();if(calm){$$('.r',view).forEach(e=>e.classList.add('in'));$$('.min',view).forEach(m=>{lit(m.querySelector('svg'),+m.dataset.need);m.classList.add('go')});return}
+  const aim=location.hash.length>1&&document.getElementById(location.hash.slice(1));if(aim&&view.contains(aim)){const s=aim.closest('section')||aim;$$('.r',view).forEach(e=>{if(s.contains(e)||e.compareDocumentPosition(s)&4){e.style.transition='none';e.classList.add('in')}})}
   const line=[];let going=false;const run=()=>{if(going||!line.length)return;going=true;line.shift().classList.add('in');setTimeout(()=>{going=false;run()},line.length>3?35:80)};
-  eyes=new IntersectionObserver(L=>{L.forEach(x=>{if(x.isIntersecting||x.boundingClientRect.bottom<0){eyes.unobserve(x.target);line.push(x.target)}});run()},{root:document,rootMargin:'0px 0px -6% 0px'});$$('.r',view).forEach(e=>eyes.observe(e));
+  eyes=new IntersectionObserver(L=>{L.forEach(x=>{if(x.isIntersecting||x.boundingClientRect.bottom<0){eyes.unobserve(x.target);line.push(x.target)}});run()},{root:document,rootMargin:'0px 0px -6% 0px'});$$('.r:not(.in)',view).forEach(e=>eyes.observe(e));
   // the ring fills to the seconds these lines take, and the lines arrive behind it
   const m=view.querySelector('.min');if(m){const need=+m.dataset.need,svg=m.querySelector('svg'),num=m.querySelector('.mring b');num.textContent=0;K.watch(m,(v,x)=>{if(!v&&x.boundingClientRect.bottom>0||m.classList.contains('go'))return;m.classList.add('go');c.tween(1500,u=>{const k=Math.round(ease(u)*need);lit(svg,k);num.textContent=k}).catch(()=>{})},{threshold:.3})}}
 
