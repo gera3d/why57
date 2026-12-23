@@ -171,3 +171,4 @@ The pages were rebuilt at their existing addresses. `analytics.js`, the measurem
 - "Book a call" now opens a short note form first; `calendar_booking_clicked` fires on the calendar link inside it, with `cta_location` of `call_form_<page>`. `call_form_opened` (new) counts the first step, so compare it with earlier booking clicks.
 - `intake_option_selected` and `intake_completed` now come from that form. They never include what the visitor typed.
 - `experiment_impression` and `rc_fetch_success` stopped: all six experiments were drafts and every visitor was in the control group. `experiments.js`, `firebase-config.js` and the dashboard are still in the repository.
+- The homepage shorts (`#shorts`) send `short_opened`, `short_half` and `short_finished`, each with `short_id`. The button at the end of a short opens the call form with `cta_location` of `call_form_home_shorts`.
