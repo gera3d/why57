@@ -149,5 +149,4 @@
 #view.health-for-california .hf-man ul{margin-top:4px}
 #view.health-for-california .hf-man li{padding:6px 0}
 }
-/* scroll: not pinned */
-@media(min-height:640px) and (prefers-reduced-motion:no-preference){#view.health-for-california .hf-try{height:auto}#view.health-for-california .hf-stick{position:relative}}
+

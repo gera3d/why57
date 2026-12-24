@@ -98,5 +98,4 @@
 #view.sonoma-county .so-map{grid-template-columns:minmax(0,1fr)}
 #view.sonoma-county .so-row>button{padding:18px 0}
 }
-/* scroll: only as long as the picture needs */
-@media(prefers-reduced-motion:no-preference){#view.sonoma-county .so-hold{height:270svh}}
+

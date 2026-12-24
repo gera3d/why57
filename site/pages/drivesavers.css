@@ -109,5 +109,4 @@
 @media(max-width:760px) and (max-height:640px){#view.drivesavers .dr-h{top:18px}
 #view.drivesavers .dr-strip{top:76px}
 }
-/* scroll: only as long as the picture needs */
-@media(prefers-reduced-motion:no-preference){#view.drivesavers .cs-pin{height:240vh}}
+

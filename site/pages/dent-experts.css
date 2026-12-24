@@ -91,5 +91,4 @@
 #view.dent-experts .de-bar b{font-size:17px}
 #view.dent-experts .de-pin .cs-tag{display:none}
 }
-/* scroll: only as long as the picture needs */
-@media(prefers-reduced-motion:no-preference){#view.dent-experts .cs-pin{height:250vh}}
+

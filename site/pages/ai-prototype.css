@@ -194,5 +194,4 @@
 #view.ai-prototype .ai-x ol li{font-size:14px;padding:3px 0}
 #view.ai-prototype .ai-x ol{margin-top:8px!important}
 }
-/* scroll: only as long as the picture needs */
-@media(prefers-reduced-motion:no-preference){#view.ai-prototype .ai-hold{height:270svh}}
+
