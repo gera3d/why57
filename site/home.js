@@ -381,7 +381,7 @@ function qgo(t){qr=0;const dt=Math.min(700,Math.max(0,t-qt));qt=t;const v=t-st9<
   let L=-1;SQ.forEach((s,i)=>{if(lead(s.el))L=i});SQ.forEach((s,i)=>{if((s.i<s.b.length||qc&&qc.s===s)&&(i<L||s.el.getBoundingClientRect().bottom<innerHeight*.15))qflush(s)});
   if(now&&now.id==='#top'&&scrollY<innerHeight*.3)return qnext();
   const P=SQ.filter(s=>s.i<s.b.length&&qin(s.b[s.i])),fresh=P.find(s=>!s.i&&(P.length<2||s.b[0].e[0].getBoundingClientRect().top<innerHeight*.78));
-  if(qc){qc.t+=dt/k;if(qc.t<qc.b.ms||qc.b.until&&!qc.b.until()&&k>.55&&!fresh)return qnext();qc=null}
+  if(qc){qc.t+=dt/k;if(qc.t<qc.b.ms||qc.b.until&&!qc.b.until()&&qc.t<2600&&k>.55&&!fresh)return qnext();qc=null}
   const s=fresh||P[0];if(s){const b=s.b[s.i++];qshow(b,Math.round(520*Math.max(.4,k)));if(quiet())b.end?.();else b.go?.();qc={s,b,t:0};qnext()}}
 if(!calm){const D=(k,to)=>({go(){drives[k].go=true;dwake()},end(){if(drives[k].at<1&&!drives[k].off)endDrive(drives[k])},until:()=>drives[k].at>=to||drives[k].off}),
   S=id=>{const s=scenes.find(x=>x.id===id);return{go(){if(s.state==='new')play(s)},end(){if(s.state!=='done')finish(s)},until:()=>s.state==='done'}};
