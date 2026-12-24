@@ -1,7 +1,7 @@
 start('ai-prototype',(()=>{
 const hx=(h,v)=>h+Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0'),out=u=>1-(1-Math.min(1,Math.max(0,u)))**3,mix=(a,b,u)=>a+(b-a)*u;
-/* smooth: the picture tells its story on its own clock; the page never stops for it */
-const pinned=(K,w,f)=>K.story(w,f,{label:'The story, step by step',beats:[[0,0],[4.5,.06],[7.2,.35],[9.4,.37],[15.5,1]],stops:[0,.35,1],from:[0,.1,.36]});
+// a pinned scene. With reduced motion it follows the scroll directly, without easing
+const pinned=(K,w,f)=>{const s=w.firstElementChild;/* scroll: starts where the picture starts moving and ends where it stops */const at=p=>{const k=[[0,.05],[.36,.34],[.38,.4],[1,.84]];for(let i=1;i<k.length;i++)if(p<=k[i][0]){const[a,b]=k[i-1],[x,y]=k[i];return b+(y-b)*(p-a)/(x-a)}};if(!K.calm)return K.hold(w,s,p=>f(at(p)),{rate:9});const go=()=>f(K.clamp1(-w.getBoundingClientRect().top/Math.max(1,w.offsetHeight-s.offsetHeight)));K.on(window,'scroll',go,{passive:true});go()};
 const steps=(h,l,c='')=>`<section class="steps lite ${c}"><h2 class="r">${h}</h2><ol>${l.map(([a,b])=>`<li class="r"><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol></section>`;
 const seg=(l,label,c='')=>`<div class="sl-seg ${c}" role="group" aria-label="${label}">${l.map((x,i)=>`<button aria-pressed="${!i}">${x}</button>`).join('')}</div>`;
 const say=(root,i)=>[...root.children].forEach((e,j)=>{if(e.classList.contains('on')!==(i===j)||e.inert!==(i!==j)){e.classList.toggle('on',i===j);e.inert=i!==j}});
