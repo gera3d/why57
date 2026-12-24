@@ -98,4 +98,5 @@
 #view.sonoma-county .so-map{grid-template-columns:minmax(0,1fr)}
 #view.sonoma-county .so-row>button{padding:18px 0}
 }
-
+/* smooth: not pinned */
+#view.sonoma-county .so-hold{height:auto}#view.sonoma-county .so-hold .sl-pin{position:relative}

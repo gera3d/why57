@@ -5,8 +5,8 @@ const glow=(g,x,y,r,c,a)=>{if(a<=.004||r<=0)return;const s=g.createRadialGradien
 function tag(g,s,x,y,{ok=false,a=1,fs=15,rot=0,plain=false,side=0}={}){if(a<=.01)return;g.save();g.globalAlpha*=a;g.globalCompositeOperation='source-over';g.font=`600 ${fs}px Inter,system-ui,sans-serif`;const tw=g.measureText(s).width,h=fs*2.5,w=tw+h*(plain?.76:1.3);g.translate(x+side*w/2,y);g.rotate(rot);
  g.fillStyle=ok?'#F4F4F6':'#1B1B25';g.beginPath();g.roundRect(-w/2,-h/2,w,h,h*.27);g.fill();if(!ok){g.strokeStyle='#5c5c68';g.lineWidth=1;g.stroke()}g.fillStyle=ok?'#07070D':'#EDEDEF';g.textBaseline='middle';g.textAlign='left';g.fillText(s,-w/2+h*.38,1);
  if(!plain){const X=w/2-h*.46,k=h*.13;if(ok){g.strokeStyle='#E04C28';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(X-k*1.2,0);g.lineTo(X-k*.3,k);g.lineTo(X+k*1.3,-k*1.1);g.stroke()}else{g.fillStyle='#FF7940';g.beginPath();g.arc(X,0,3.2,0,7);g.fill()}}g.restore()}
-// a pinned scene. With reduced motion it follows the scroll directly, without easing
-const pinned=(K,w,f)=>{const s=w.firstElementChild;if(!K.calm)return K.hold(w,s,f);const go=()=>f(K.clamp1(-w.getBoundingClientRect().top/Math.max(1,w.offsetHeight-s.offsetHeight)));K.on(window,'scroll',go,{passive:true});go()};
+/* smooth: the picture tells its story on its own clock; the page never stops for it */
+const pinned=(K,w,f)=>K.story(w,f,{label:'The story, step by step',beats:[[0,0],[4.5,.08],[10,.38],[11.5,.42],[17,.71],[20.5,1]],stops:[0,.37,.69,1],from:[0,.09,.4,.7]});
 const steps=(h,l,c='')=>`<section class="steps lite ${c}"><h2 class="r">${h}</h2><ol>${l.map(([a,b])=>`<li class="r"><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol></section>`;
 const say=(root,i)=>[...root.children].forEach((e,j)=>{if(e.classList.contains('on')!==(i===j)||e.inert!==(i!==j)){e.classList.toggle('on',i===j);e.inert=i!==j}});
 // the ending: the page's own picture comes back, finished, then the way to the next page
@@ -75,6 +75,6 @@ on(v,K){const q=s=>v.querySelector(s),$$=K.$$;K.figure(q('[data-fig]'),'300+');l
   for(const X of[TX,-TX]){const T=TH*1.04;for(const z of[Z,-Z])for(const d of[0,.018])run([P(X,DK,z+Math.sign(z)*d),P(X,DK+(T-DK)*gd,z+Math.sign(z)*d)],X<0?3:1.8,1);for(const y of[.3,.46,.62])if(y<DK+(T-DK)*gd)for(const d of[0,.018])run([P(X,y+d,-Z),P(X,y+d,Z)],X<0?2.4:1.3,.9)}
   g.globalCompositeOperation='source-over';for(let i=0;i<8;i++){const away=i%2,e=(t*.11+i/8)%1,u=away?e:1-e,x=X0+.22+3.2*u*u,c=P(x,DK+.012,away?.05:-.05),r=Math.min(13,(m?3.2:4.4)/(x-X0)),a=Math.min(1,u*7,(1-u)*7)*gd;glow(g,c[0],c[1],r*5,away?'#FF7940':'#FFD9BF',.7*a);g.fillStyle=hx(away?'#FF9A66':'#fff',a);g.beginPath();g.arc(c[0],c[1],r*.62,0,7);g.fill()}
   const G=m?g.createLinearGradient(0,0,0,h*.16):g.createLinearGradient(w*.47,0,w*.66,0);G.addColorStop(0,'#07070D');G.addColorStop(1,'#07070D00');g.fillStyle=G;g.fillRect(0,0,w,m?h*.16:h)},{still:3});K.scroll(q('.sl-end'),x=>{gd=K.ease(x);if(K.calm)ec.paint()},{from:.7,to:.1});
- under(K,q('.ba-hold .sl-pin'),x=>{tb=x;s.paint()});const S=q('.sl-say');pinned(K,q('.ba-hold'),x=>{p=x;say(S,x<.09?0:x<.4?1:x<.7?2:3);if(K.calm)s.paint()});
+ under(K,q('.ba-hold .sl-pin'),x=>{tb=x;s.paint()});const S=q('.sl-say');pinned(K,q('.ba-hold'),x=>{p=x;say(S,x<.09?0:x<.4?1:x<.7?2:3);K.calm?s.paint():s.stir(1.5)});
  const gs=$$('.ba-fix svg g:not(.ba-land)',v),b=$$('.ba-o button',v);K.pick(v,b,i=>gs.forEach((e,j)=>e.classList.toggle('on',i===j)));gs[0].classList.add('on')}}
 })());

@@ -11,8 +11,8 @@ function csStep(now){csRaf=0;if(!csK)return;const dt=Math.min(.05,Math.max(.001,
     s.t=calm?1e3:s.t+dt*(s.hero&&scrollY>30?5:1);if(s.paint(s.at,s.t,dt))more=true}
   if(more&&!calm)csRaf=requestAnimationFrame(csStep)}
 function csOpen(K){csK=K;csList=[];csRaf=0;$$('[data-n]',view).forEach(e=>figure(e,e.dataset.n));{const b=view.querySelector('.cs-said blockquote'),w=b?$$('span',b):[];if(b)K.scroll(b,p=>w.forEach((e,i)=>{const u=part(p,i/w.length*.85,i/w.length*.85+.15);e.style.color=`rgb(${csMix(126,237,u)|0},${csMix(126,237,u)|0},${csMix(138,239,u)|0})`}),{from:.85,to:.5,rate:1.2})}K.on(window,'scroll',csWake,{passive:true});K.off(()=>{cancelAnimationFrame(csRaf);csRaf=0;csList=[];csK=null})}
-/* how far through a pinned scene we are. k above 1 finishes the scene early, so the last picture holds still before it lets go */
-const csPin=(w,k=1)=>()=>-k*w.getBoundingClientRect().top/Math.max(1,w.offsetHeight-innerHeight);
+/* smooth: a scene that plays on its own clock. The page never stops for it */
+const csTell=(w,o)=>{const h=csK.story(w,()=>csWake(),o);return()=>h.at};
 const csMix=(a,b,u)=>a+(b-a)*u,csTau=Math.PI*2;
 const csRnd=s=>()=>(s=s*16807%2147483647)/2147483647;
 /* a canvas matched to its box */
@@ -31,7 +31,7 @@ const csFair=id=>`<p class="cs-fair r"><b>To be fair:</b> ${esc(STORIES[id].fair
 const csQuote=(q,who,fair='')=>`<section class="cs-said"><blockquote class="r">${`“${q}”`.split(' ').map(w=>`<span>${w}</span>`).join(' ')}</blockquote><div><cite class="r">${who}</cite>${fair}</div></section>`;
 const csEnd=(K,id,h,p)=>{const n=STORIES[id].next;return K.close(h,p,'Book a call','<small>Free, 30 minutes.</small>',[n,STORIES[n].n,'Next story'])};
 /* steps beside a pinned picture: one lit at a time, and each one can be clicked */
-function csSteps(pinW,list,stops,k0=1){const li=$$('li',list);let cur=-1;li.forEach((l,i)=>l.querySelector('button')?.addEventListener('click',()=>{const r=pinW.getBoundingClientRect();glide(scrollY+r.top+(pinW.offsetHeight-innerHeight)*csMix(stops[i],stops[i+1]??1,.75)/k0,700)}));
+function csSteps(pinW,list,stops,k0=1){const li=$$('li',list);let cur=-1;li.forEach((l,i)=>l.querySelector('button')?.addEventListener('click',()=>{pinW.jump(csMix(stops[i],stops[i+1]??1,.75))}));
   return p=>{let k=0;stops.forEach((s,i)=>{if(p>=s)k=i});if(k===cur)return k;cur=k;li.forEach((l,i)=>{l.classList.toggle('on',i===k);l.classList.toggle('past',i<k);l.querySelector('button')?.setAttribute('aria-current',i===k?'step':'false')});return k}}
 /* ===== Health for California: the state at night, one light for each review ===== */
 const CAL_=[[-124.21,42],[-120,42],[-120,39],[-114.63,35],[-114.57,34.8],[-114.14,34.3],[-114.43,34.08],[-114.53,33.55],[-114.72,33.4],[-114.52,33.03],[-114.72,32.72],[-117.12,32.53],[-117.25,32.87],[-117.6,33.39],[-118.1,33.73],[-118.4,33.74],[-118.4,33.84],[-118.52,34.03],[-118.8,34],[-119.22,34.15],[-119.6,34.41],[-120.47,34.45],[-120.64,34.58],[-120.61,34.9],[-120.65,35.14],[-120.88,35.25],[-120.9,35.45],[-121.3,35.7],[-121.9,36.3],[-121.95,36.6],[-121.8,36.8],[-122.05,36.95],[-122.4,37.2],[-122.52,37.6],[-122.5,37.8],[-123,38],[-122.95,38.2],[-123.7,38.9],[-123.8,39.3],[-123.8,39.7],[-124.1,40.1],[-124.4,40.44],[-124.1,41],[-124.07,41.5]].map(([a,b])=>[(a+119.3)*.8,b-37.2]);
@@ -75,8 +75,6 @@ on(v,K){csOpen(K);
   const rate=n=>{st.forEach((b,j)=>b.classList.toggle('hf-lit',j<n));note.textContent='Thank you. That’s one more for Maria.';if(!done){done=true;row.querySelector('b').textContent='12';row.querySelector('i').style.setProperty('--n',12);row.classList.add('hf-new')}};
   li.forEach((b,i)=>b.onclick=()=>{touched=true;if(i===3)rate(5);go(i)});ph.querySelector('.hf-msg button').onclick=()=>{touched=true;go(2)};
   st.forEach((b,i)=>b.onclick=async()=>{touched=true;rate(i+1);try{await K.wait(1900);go(3)}catch{}});
-  go(0);if(calm){go(3);rate(5)}else if(innerHeight>=640){ // held in place: scrolling walks through it, until they take over by touching it
-   let at=-1;K.hold(box,box.querySelector('.hf-stick'),p=>{if(touched)return;const k=p<.14?0:p<.44?1:p<.58?2:p<.82?2.5:3;if(k===at)return;at=k;if(k>2)rate(5);else st.forEach(b=>b.classList.remove('hf-lit'));go(Math.floor(k))})}
-  else{let begun=false;K.watch(ph,async s=>{if(!s||begun)return;begun=true;try{ // plays itself for anyone who only watches
+  go(0);if(calm){go(3);rate(5)}else{let begun=false;K.watch(ph,async s=>{if(!s||begun)return;begun=true;try{ // plays itself for anyone who only watches
    for(const[ms,f]of[[700,()=>go(1)],[3400,()=>go(2)],[1000,()=>rate(5)],[1300,()=>go(3)]]){await K.wait(ms);if(touched)return;f()}}catch{}},{threshold:.4})}}}};
 })());

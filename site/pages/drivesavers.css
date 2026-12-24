@@ -109,4 +109,6 @@
 @media(max-width:760px) and (max-height:640px){#view.drivesavers .dr-h{top:18px}
 #view.drivesavers .dr-strip{top:76px}
 }
-
+/* smooth: not pinned */
+#view.drivesavers .cs-pin{height:auto}#view.drivesavers .cs-pin .cs-stick{position:relative}
+#view.drivesavers .cs-pin:not(.dr-still) .dr-line{display:none}

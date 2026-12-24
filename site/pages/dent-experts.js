@@ -11,8 +11,8 @@ function csStep(now){csRaf=0;if(!csK)return;const dt=Math.min(.05,Math.max(.001,
     s.t=calm?1e3:s.t+dt*(s.hero&&scrollY>30?5:1);if(s.paint(s.at,s.t,dt))more=true}
   if(more&&!calm)csRaf=requestAnimationFrame(csStep)}
 function csOpen(K){csK=K;csList=[];csRaf=0;$$('[data-n]',view).forEach(e=>figure(e,e.dataset.n));{const b=view.querySelector('.cs-said blockquote'),w=b?$$('span',b):[];if(b)K.scroll(b,p=>w.forEach((e,i)=>{const u=part(p,i/w.length*.85,i/w.length*.85+.15);e.style.color=`rgb(${csMix(126,237,u)|0},${csMix(126,237,u)|0},${csMix(138,239,u)|0})`}),{from:.85,to:.5,rate:1.2})}K.on(window,'scroll',csWake,{passive:true});K.off(()=>{cancelAnimationFrame(csRaf);csRaf=0;csList=[];csK=null})}
-/* how far through a pinned scene we are. k above 1 finishes the scene early, so the last picture holds still before it lets go */
-const csPin=(w,k=1)=>()=>-k*w.getBoundingClientRect().top/Math.max(1,w.offsetHeight-innerHeight);
+/* smooth: a scene that plays on its own clock. The page never stops for it */
+const csTell=(w,o)=>{const h=csK.story(w,()=>csWake(),o);return()=>h.at};
 const csMix=(a,b,u)=>a+(b-a)*u,csTau=Math.PI*2;
 const csRnd=s=>()=>(s=s*16807%2147483647)/2147483647;
 /* a canvas matched to its box */
@@ -31,7 +31,7 @@ const csFair=id=>`<p class="cs-fair r"><b>To be fair:</b> ${esc(STORIES[id].fair
 const csQuote=(q,who,fair='')=>`<section class="cs-said"><blockquote class="r">${`“${q}”`.split(' ').map(w=>`<span>${w}</span>`).join(' ')}</blockquote><div><cite class="r">${who}</cite>${fair}</div></section>`;
 const csEnd=(K,id,h,p)=>{const n=STORIES[id].next;return K.close(h,p,'Book a call','<small>Free, 30 minutes.</small>',[n,STORIES[n].n,'Next story'])};
 /* steps beside a pinned picture: one lit at a time, and each one can be clicked */
-function csSteps(pinW,list,stops,k0=1){const li=$$('li',list);let cur=-1;li.forEach((l,i)=>l.querySelector('button')?.addEventListener('click',()=>{const r=pinW.getBoundingClientRect();glide(scrollY+r.top+(pinW.offsetHeight-innerHeight)*csMix(stops[i],stops[i+1]??1,.75)/k0,700)}));
+function csSteps(pinW,list,stops,k0=1){const li=$$('li',list);let cur=-1;li.forEach((l,i)=>l.querySelector('button')?.addEventListener('click',()=>{pinW.jump(csMix(stops[i],stops[i+1]??1,.75))}));
   return p=>{let k=0;stops.forEach((s,i)=>{if(p>=s)k=i});if(k===cur)return k;cur=k;li.forEach((l,i)=>{l.classList.toggle('on',i===k);l.classList.toggle('past',i<k);l.querySelector('button')?.setAttribute('aria-current',i===k?'step':'false')});return k}}
 /* ===== Dent Experts: a car drawn in light. Body shops find hail dents by watching light lines bend across the paint ===== */
 const CAR=(()=>{ // one body shape: a section swept from nose to tail
@@ -109,7 +109,7 @@ on(v,K){csOpen(K);const N=DENTS.length;
  {const w=v.querySelector('.de-pin'),cv=w.querySelector('canvas'),x=cv.getContext('2d'),car=carGL(),rec=w.querySelector('.de-rec'),stops=[0,.12,.3,.45,.56,.66,.88],step=csSteps(w,rec.querySelector('ol'),stops,1.18),u=$$('u',rec),em=$$('em',rec),who=$$('.de-bar span',rec);let f,room=[0,1];
   if(!car){w.classList.add('flat')}
   const shots=[0,5,10,13];
-  csScene(w,{raw:csPin(w,1.18),rate:.62,size(){f=csFit(cv,1.75);const y=cv.getBoundingClientRect().top,a=w.querySelector('.de-h').getBoundingClientRect().bottom-y,b=rec.getBoundingClientRect().top-y;room=[a,Math.max(70,b-a)]},paint(p,t){const{W,H,d}=f;if(!W)return;const T=tall(),k=step(p),scan=part(p,.12,.29),fix=part(p,.67,.86),S=DENTS.map((q,i)=>1-out(clamp1(fix*(N+3)-i)/1)),found=DENTS.filter(q=>q[0]<csMix(-2.3,2.3,scan)).length,done=S.filter(s=>s<.02).length;
+  csScene(w,{raw:csTell(w,{beats:[[0,0],[1.6,.03],[15,1]],still:1}),rate:.62,size(){f=csFit(cv,1.75);const y=cv.getBoundingClientRect().top,a=w.querySelector('.de-h').getBoundingClientRect().bottom-y,b=rec.getBoundingClientRect().top-y;room=[a,Math.max(70,b-a)]},paint(p,t){const{W,H,d}=f;if(!W)return;const T=tall(),k=step(p),scan=part(p,.12,.29),fix=part(p,.67,.86),S=DENTS.map((q,i)=>1-out(clamp1(fix*(N+3)-i)/1)),found=DENTS.filter(q=>q[0]<csMix(-2.3,2.3,scan)).length,done=S.filter(s=>s<.02).length;
     u[0].textContent=found;u[1].textContent=done;em.forEach((e,i)=>e.classList.toggle('in',p>.31+i*.032));who.forEach((e,i)=>e.classList.toggle('on',['Crew','Office'][i]===['Office','Crew','Crew','Office','Office','Crew','Office'][k]));
     if(!car)return;const y1=csMix(-.95,-.35,ease(part(p,0,.3))),yaw=csMix(y1,.55,ease(part(p,.42,.9)));
     car.draw(cv.width,cv.height,{yaw,pitch:.44-.1*ease(part(p,.6,.95)),dist:T?9*H/W*Math.max(1,.58*W/room[1]):Math.max(9.6,12-W/H),cx:T?0:-.37,cy:T?1-2*(room[0]+room[1]/2)/H:-.08,lines:T?19:30,S,lit:1,sweep:scan>0&&scan<1?csMix(-2.5,2.5,scan):-9});

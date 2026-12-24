@@ -66,7 +66,7 @@ function look(){if(!HOME)return;for(const s of scenes){if(s.state!=='new')contin
 let tm,lt=0;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{look();near()},90);const t=performance.now();if(t-lt>140){lt=t;look();near()}},{passive:true});
 
 /* ---------- the scroll is the play head: sections fill in as they rise, and are never blank or late ---------- */
-const drives={},vh=()=>innerHeight,rise=(e,a,b)=>()=>(a*vh()-e.getBoundingClientRect().top)/((a-b)*vh()),hold=(w,e)=>()=>-w.getBoundingClientRect().top/Math.max(1,w.offsetHeight-e.offsetHeight);
+const drives={},vh=()=>innerHeight,rise=(e,a,b)=>()=>(a*vh()-e.getBoundingClientRect().top)/((a-b)*vh());
 function drive(k,o){drives[k]={at:0,want:0,shown:-1,keep:true,rate:1.15,...o};return drives[k]}
 let draf=0,dlast=0;function dwake(){if(!draf&&!calm&&!!HOME){dlast=performance.now();draf=requestAnimationFrame(dstep)}}
 function dstep(t){draf=0;const dt=Math.min(.05,Math.max(.001,(t-dlast)/1000));dlast=t;let more=false;if(!HOME)return;
@@ -170,7 +170,7 @@ function kit(id){const c=ctl();c.out=[];kc=c;const D=document,off=f=>c.out.push(
     const stir=n=>{left=Math.max(left,n);wake()};
     const wake=()=>{if(!raf&&!calm&&vis&&!stop&&!c.dead){last=performance.now();raf=requestAnimationFrame(go)}};
     const r=new ResizeObserver(size);r.observe(el);size();off(()=>{r.disconnect();cancelAnimationFrame(raf)});watch(el,v=>{vis=v;wake()});on(D,'visibilitychange',wake);on(window,'scroll',()=>stir(2.5),{passive:true});for(const e of['pointermove','pointerdown','input','click','focusin'])on(el.closest('section')||el.parentElement,e,()=>stir(4),{passive:true});
-    return{paint(){paint(0);stir(1.5)},stop(){stop=true},start(){stop=false;stir(4)},get t(){return t},set t(v){t=v;paint(0)}}};
+    return{stir,paint(){paint(0);stir(1.5)},stop(){stop=true},start(){stop=false;stir(4)},get t(){return t},set t(v){t=v;paint(0)}}};
   // scroll plays it: paint(0..1), eased so it never jumps
   const ds=[];let raf=0,last=0;const wake=()=>{if(!raf&&!calm&&!c.dead){last=performance.now();raf=requestAnimationFrame(step)}};
   const step=n=>{raf=0;if(c.dead)return;const dt=Math.min(.05,Math.max(.001,(n-last)/1000));last=n;let more=false;
@@ -178,12 +178,25 @@ function kit(id){const c=ctl();c.out=[];kc=c;const D=document,off=f=>c.out.push(
     if(more)raf=requestAnimationFrame(step)};
   const add=(raw,paint,o)=>{if(calm){paint(o?.still??1);return}ds.push({raw,paint,at:0,want:0,shown:-1,keep:true,rate:1.15,...o});paint(0);wake()};
   on(window,'scroll',wake,{passive:true});on(window,'resize',()=>{for(const d of ds)d.shown=-1;wake()});off(()=>cancelAnimationFrame(raf));
+  /* smooth: a picture that tells its story on its own clock while it holds the middle of the screen. beats are [seconds, how far]; stops are
+     the resting points, with a small button for each, and from says where each one begins. Picking one takes over. It waits while a link or button in it is being used */
+  const HV=matchMedia('(hover:hover)').matches,story=(w,paint,{beats,stops,from=stops,label,still=0})=>{let T=0,at=calm?still:0,aim=null,raf=0,last=0,vis=false;const end=beats[beats.length-1],bs=[];
+    const pos=t=>{for(let i=1;i<beats.length;i++)if(t<beats[i][0]){const[a,b]=beats[i-1],[x,y]=beats[i];return b+(y-b)*(t-a)/(x-a)}return end[1]};
+    const show=()=>{paint(at);let k=0;from?.forEach((s,i)=>{if(at>=s-.001)k=i});bs.forEach((b,i)=>i===k?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))};
+    const lead=()=>{const b=w.getBoundingClientRect();return b.top<innerHeight*.4&&b.bottom>innerHeight*.55},held=()=>!au.paused||!!D.querySelector('dialog[open]')||!!w.querySelector(HV?'a:hover,button:hover,:focus-visible':':focus-visible');
+    const go=n=>{raf=0;if(c.dead||!vis||D.hidden)return;const dt=Math.min(.05,(n-last)/1000);last=n;
+      if(aim!==null){const g=aim-at;at=Math.abs(g)<.002?aim:at+g*(1-Math.exp(-dt*6));show();if(at===aim)return}
+      else if(T<end[0]&&lead()&&!held()){T+=dt;at=pos(T);show()}else if(T>=end[0])return;raf=requestAnimationFrame(go)};
+    const wake=()=>{if(!raf&&!calm&&vis){last=performance.now();raf=requestAnimationFrame(go)}};
+    w.jump=p=>{if(calm){at=p;show();return}aim=p;wake()};
+    if(stops&&label){const g=D.createElement('div');g.className='beats';g.setAttribute('role','group');g.setAttribute('aria-label',label);stops.forEach((s,i)=>{const b=D.createElement('button');b.setAttribute('aria-label',`Step ${i+1} of ${stops.length}`);b.append(D.createElement('i'));b.onclick=()=>w.jump(s);g.append(b);bs.push(b)});(w.querySelector('.sl-pin,.cs-stick')||w).append(g)}
+    watch(w,v=>{vis=v;wake()});on(D,'visibilitychange',wake);off(()=>cancelAnimationFrame(raf));show();return{get at(){return at}}};
   // plays once when it comes into view, one at a time. run gets {wait,tween}. end must leave the finished picture
   const q=[];let busy=false;const next=async()=>{if(busy||!q.length||c.dead)return;busy=true;const s=q.shift();try{const b=s.el.getBoundingClientRect();if(b.bottom<0)s.end?.();else await s.run(c)}catch(e){if(!(e instanceof Stop)){console.error(e);s.end?.()}}busy=false;next()};
   const scene=(el,run,end,o={})=>{if(calm){end?.();return}const e=watch(el,(v,x)=>{if(v||x.boundingClientRect.bottom<0){e.unobserve(el);q.push({el,run,end});next()}},{threshold:o.at??.35})};
   return{id,c,calm,$,$$,esc,ease,clamp1,part,ring,figure,lit,quick,faq,by,close:close_,next:next_,pick,LIVE,CAL,
     get phone(){return matchMedia('(max-width:760px),(max-aspect-ratio:1/1)').matches},media:f=>`${ROOT}site/media/p/${id}/${f}`,
-    off,on,watch,canvas,scene,wait:c.wait,tween:c.tween,scroll:(el,paint,o={})=>add(rise(el,o.from??.9,o.to??.3),paint,o),hold:(wrap,stick,paint,o={})=>add(hold(wrap,stick),paint,{keep:false,...o}),
+    off,on,watch,canvas,scene,wait:c.wait,tween:c.tween,scroll:(el,paint,o={})=>add(rise(el,o.from??.9,o.to??.3),paint,o),story,
     to:el=>glide(el.getBoundingClientRect().top+scrollY-76),async copy(text){try{await navigator.clipboard.writeText(text);return true}catch{return false}}}}
 /* the top bar steps aside while you read down, and returns when you scroll up */
 const top_=$('#bar');let ly=0;function under(){let e=HOME?null:document.elementsFromPoint(innerWidth/2,(top_.offsetHeight||72)-2).find(x=>view.contains(x)),l=false;for(;e&&e!==document.body;e=e.parentElement){const m=getComputedStyle(e).backgroundColor.match(/[\d.]+/g);if(m&&(m[3]===undefined||+m[3]>.5)){l=+m[0]+ +m[1]+ +m[2]>560;if(e.offsetWidth>innerWidth*.9)break;l=false}}top_.classList.toggle('lt',l)}
