@@ -11,8 +11,6 @@ function csStep(now){csRaf=0;if(!csK)return;const dt=Math.min(.05,Math.max(.001,
     s.t=calm?1e3:s.t+dt*(s.hero&&scrollY>30?5:1);if(s.paint(s.at,s.t,dt))more=true}
   if(more&&!calm)csRaf=requestAnimationFrame(csStep)}
 function csOpen(K){csK=K;csList=[];csRaf=0;$$('[data-n]',view).forEach(e=>figure(e,e.dataset.n));{const b=view.querySelector('.cs-said blockquote'),w=b?$$('span',b):[];if(b)K.scroll(b,p=>w.forEach((e,i)=>{const u=part(p,i/w.length*.85,i/w.length*.85+.15);e.style.color=`rgb(${csMix(126,237,u)|0},${csMix(126,237,u)|0},${csMix(138,239,u)|0})`}),{from:.85,to:.5,rate:1.2})}K.on(window,'scroll',csWake,{passive:true});K.off(()=>{cancelAnimationFrame(csRaf);csRaf=0;csList=[];csK=null})}
-/* scroll: starts where the picture starts moving and ends where it stops */
-const csAlong=(w,k)=>()=>{const p=clamp1(csPin(w)());for(let i=1;i<k.length;i++)if(p<=k[i][0]){const[a,b]=k[i-1],[x,y]=k[i];return b+(y-b)*(p-a)/(x-a)}};
 /* how far through a pinned scene we are. k above 1 finishes the scene early, so the last picture holds still before it lets go */
 const csPin=(w,k=1)=>()=>-k*w.getBoundingClientRect().top/Math.max(1,w.offsetHeight-innerHeight);
 const csMix=(a,b,u)=>a+(b-a)*u,csTau=Math.PI*2;
@@ -67,9 +65,9 @@ on(v,K){csOpen(K);
    const n=tiles.filter(q=>t>q.d+.42).length/tiles.length;x.fillStyle='#A9A9B2';x.font='500 15px Inter,sans-serif';x.textBaseline='top';x.fillText('the_last_summer.jpg',X,Y+h+14);const say=n>=1?'Recovered':Math.floor(n*100)+'%';x.fillStyle='#EDEDEF';x.font='700 15px Inter,sans-serif';x.fillText(say,X+w-x.measureText(say).width,Y+h+14);x.fillStyle='#FF7940';x.fillRect(X,Y+h+4,w*n,2);x.globalAlpha=1;return t<6.9}})}
  {const w=v.querySelector('.dr-pin'),s=w.querySelector('.dr-strip'),A=$$('article',s),ty=w.querySelector('.dr-type'),bar=w.querySelector('.dr-line i');let far=0,stops=[];
   if(calm)w.classList.add('dr-still');
-  csScene(w,{raw:csAlong(w,tall()?[[0,.04],[1,.9]]:[[0,.05],[.89,.655],[.92,.785],[1,.83]]),rate:9,size(){const b=s.parentElement.clientWidth;stops=A.map(a=>a.offsetLeft-A[0].offsetLeft);far=calm?0:stops[4]-(tall()?0:b-2*A[0].offsetLeft-A[4].offsetWidth)},paint(p){if(calm){ty.textContent=DR_Q;A.forEach(a=>a.classList.add('dr-on','dr-now'));return}
+  csScene(w,{raw:csPin(w,1.14),rate:.75,size(){const b=s.parentElement.clientWidth;stops=A.map(a=>a.offsetLeft-A[0].offsetLeft);far=calm?0:stops[4]-(tall()?0:b-2*A[0].offsetLeft-A[4].offsetWidth)},paint(p){if(calm){ty.textContent=DR_Q;A.forEach(a=>a.classList.add('dr-on','dr-now'));return}
    // the strip eases to each moment and rests there
-   const q=part(p,.08,.9)*4,i=Math.min(3,Math.floor(q)),u=i+ease(clamp1((q-i-.03)/.94)),X=Math.min(far,csMix(stops[i],stops[i+1],u-i));s.style.transform=`translateX(${-X}px)`;ty.textContent=DR_Q.slice(0,Math.round(DR_Q.length*part(p,-.06,.1)));A.forEach((a,k)=>{a.classList.toggle('dr-on',u>k-.45);a.classList.toggle('dr-now',Math.round(u)===k)});bar.style.transform=`scaleX(${part(p,0,.98)})`}})}
+   const q=part(p,.08,.9)*4,i=Math.min(3,Math.floor(q)),u=i+ease(clamp1((q-i-.18)/.64)),X=Math.min(far,csMix(stops[i],stops[i+1],u-i));s.style.transform=`translateX(${-X}px)`;ty.textContent=DR_Q.slice(0,Math.round(DR_Q.length*part(p,-.06,.1)));A.forEach((a,k)=>{a.classList.toggle('dr-on',u>k-.45);a.classList.toggle('dr-now',Math.round(u)===k)});bar.style.transform=`scaleX(${part(p,0,.98)})`}})}
  {const a=v.querySelector('.dr-300'),cv=a.querySelector('canvas'),g=cv.getContext('2d');let f;const n0=300;csScene(a,{size(){f=csFit(cv)},raw:()=>(innerHeight*.85-a.getBoundingClientRect().top)/(innerHeight*.6),rate:.8,paint(p){const{W,H,d}=f;if(!W)return;a.p=Math.max(a.p||0,p);const c=Math.round(Math.sqrt(n0*W/H)),rw=Math.ceil(n0/c),q=Math.min(W/c,H/rw),n=Math.round(n0*a.p);g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);for(let i=0;i<n0;i++){const X=(i%c+.5)*q,Y=(Math.floor(i/c)+.5)*q,s=q*.34;g.fillStyle=i<n?(n-i<8&&a.p<1?'#FF7940':'#E04C28'):'#CFCFD6';g.beginPath();g.moveTo(X-s,Y-s*.8);g.lineTo(X+s,Y-s*.8);g.lineTo(X,Y+s*.95);g.fill()}}});
   const b=v.querySelector('.dr-bars');K.scroll(b,p=>b.style.setProperty('--f',csMix(1,1.27,ease(p))),{from:.85,to:.4})}}};
 })());

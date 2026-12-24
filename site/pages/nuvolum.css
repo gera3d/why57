@@ -79,5 +79,4 @@
 #view.nuvolum .nu-w .acts{margin-top:8px}
 #view.nuvolum .nu-w{padding-top:70px}
 }
-/* scroll: only as long as the picture needs */
-@media(prefers-reduced-motion:no-preference){#view.nuvolum .cs-pin{height:230vh}}
+

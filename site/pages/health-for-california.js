@@ -75,6 +75,8 @@ on(v,K){csOpen(K);
   const rate=n=>{st.forEach((b,j)=>b.classList.toggle('hf-lit',j<n));note.textContent='Thank you. That’s one more for Maria.';if(!done){done=true;row.querySelector('b').textContent='12';row.querySelector('i').style.setProperty('--n',12);row.classList.add('hf-new')}};
   li.forEach((b,i)=>b.onclick=()=>{touched=true;if(i===3)rate(5);go(i)});ph.querySelector('.hf-msg button').onclick=()=>{touched=true;go(2)};
   st.forEach((b,i)=>b.onclick=async()=>{touched=true;rate(i+1);try{await K.wait(1900);go(3)}catch{}});
-  go(0);if(calm){go(3);rate(5)}/* scroll: not pinned, it plays by itself */else{let begun=false;K.watch(ph,async s=>{if(!s||begun)return;begun=true;try{ // plays itself for anyone who only watches
+  go(0);if(calm){go(3);rate(5)}else if(innerHeight>=640){ // held in place: scrolling walks through it, until they take over by touching it
+   let at=-1;K.hold(box,box.querySelector('.hf-stick'),p=>{if(touched)return;const k=p<.14?0:p<.44?1:p<.58?2:p<.82?2.5:3;if(k===at)return;at=k;if(k>2)rate(5);else st.forEach(b=>b.classList.remove('hf-lit'));go(Math.floor(k))})}
+  else{let begun=false;K.watch(ph,async s=>{if(!s||begun)return;begun=true;try{ // plays itself for anyone who only watches
    for(const[ms,f]of[[700,()=>go(1)],[3400,()=>go(2)],[1000,()=>rate(5)],[1300,()=>go(3)]]){await K.wait(ms);if(touched)return;f()}}catch{}},{threshold:.4})}}}};
 })());

@@ -163,10 +163,10 @@ function kit(id){const c=ctl();c.out=[];kc=c;const D=document,off=f=>c.out.push(
   // a drawing that runs only while it is on screen. draw(ctx,width,height,seconds,step)
   /* attention: it plays for a few seconds, then comes to rest so the words can be read. Scrolling, touching it or a change in what
      it shows wakes it. A drawing that is mostly off screen holds still for the one that isn't */
-  const canvas=(el,draw,o={})=>{const g=el.getContext('2d');let W=0,H=0,t=0,last=0,raf=0,vis=false,stop=false,left=6,pace=1;
+  const canvas=(el,draw,o={})=>{const g=el.getContext('2d');let W=0,H=0,t=0,last=0,raf=0,vis=false,stop=false,left=6,pace=1;const free=!!el.closest('.sl-hold');
     const paint=dt=>{if(!W)return;const d=Math.min(2,devicePixelRatio||1);g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);draw(g,W,H,t,dt)};
     const size=()=>{const d=Math.min(2,devicePixelRatio||1),w=el.clientWidth,h=el.clientHeight;if(!w||w===W&&h===H)return;W=w;H=h;el.width=Math.round(w*d);el.height=Math.round(h*d);if(calm)t=o.still??2;paint(0)};
-    const go=n=>{raf=0;if(c.dead||stop||!vis||D.hidden)return;const dt=Math.min(.05,(n-last)/1000);last=n;const b=el.getBoundingClientRect(),v=innerHeight,s=Math.min(b.bottom,v)-Math.max(b.top,0),on=s>v*.25||s>b.height*.6;if(busy)left=Math.max(left,1);left-=dt;pace+=((on&&left>0?1:0)-pace)*(1-Math.exp(-dt*(left>0?9:1.8)));if(pace<.01&&left<=0)return;if(pace>.01){t+=dt*pace;paint(dt*pace)}raf=requestAnimationFrame(go)};
+    const go=n=>{raf=0;if(c.dead||stop||!vis||D.hidden)return;const dt=Math.min(.05,(n-last)/1000);last=n;if(free){t+=dt;paint(dt);raf=requestAnimationFrame(go);return}const b=el.getBoundingClientRect(),v=innerHeight,s=Math.min(b.bottom,v)-Math.max(b.top,0),on=s>v*.25||s>b.height*.6;if(busy)left=Math.max(left,1);left-=dt;pace+=((on&&left>0?1:0)-pace)*(1-Math.exp(-dt*(left>0?9:1.8)));if(pace<.01&&left<=0)return;if(pace>.01){t+=dt*pace;paint(dt*pace)}raf=requestAnimationFrame(go)};
     const stir=n=>{left=Math.max(left,n);wake()};
     const wake=()=>{if(!raf&&!calm&&vis&&!stop&&!c.dead){last=performance.now();raf=requestAnimationFrame(go)}};
     const r=new ResizeObserver(size);r.observe(el);size();off(()=>{r.disconnect();cancelAnimationFrame(raf)});watch(el,v=>{vis=v;wake()});on(D,'visibilitychange',wake);on(window,'scroll',()=>stir(2.5),{passive:true});for(const e of['pointermove','pointerdown','input','click','focusin'])on(el.closest('section')||el.parentElement,e,()=>stir(4),{passive:true});
