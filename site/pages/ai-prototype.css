@@ -194,4 +194,5 @@
 #view.ai-prototype .ai-x ol li{font-size:14px;padding:3px 0}
 #view.ai-prototype .ai-x ol{margin-top:8px!important}
 }
-
+/* smooth: not pinned */
+#view.ai-prototype .ai-hold{height:auto}#view.ai-prototype .ai-hold .sl-pin{position:relative}

@@ -79,4 +79,5 @@
 #view.nuvolum .nu-w .acts{margin-top:8px}
 #view.nuvolum .nu-w{padding-top:70px}
 }
-
+/* smooth: not pinned */
+#view.nuvolum .cs-pin{height:auto}#view.nuvolum .cs-pin .cs-stick{position:relative}

@@ -91,4 +91,5 @@
 #view.dent-experts .de-bar b{font-size:17px}
 #view.dent-experts .de-pin .cs-tag{display:none}
 }
-
+/* smooth: not pinned */
+#view.dent-experts .cs-pin{height:auto}#view.dent-experts .cs-pin .cs-stick{position:relative}

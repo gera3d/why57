@@ -149,4 +149,6 @@
 #view.health-for-california .hf-man ul{margin-top:4px}
 #view.health-for-california .hf-man li{padding:6px 0}
 }
-
+/* smooth: not pinned */
+#view.health-for-california .cs-pin{height:auto}#view.health-for-california .cs-pin .cs-stick{position:relative}
+@media(min-height:640px) and (prefers-reduced-motion:no-preference){#view.health-for-california .hf-try{height:auto}#view.health-for-california .hf-stick{position:relative}}

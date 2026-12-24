@@ -543,3 +543,6 @@ html:has(>body[data-page=home]){scroll-padding-top:0}
 #cost .total>div{flex:none}#cost .total p{margin-bottom:clamp(12px,2vh,20px)}#cost .acts{justify-content:center}
 #stories h2{text-align:center}#tools .sub{text-wrap:balance}
 @media(min-width:1930px){#view .cs-w{padding-right:0!important;max-width:calc(var(--x) + 1010px)!important}#view.ux-owl .cs-w{max-width:calc(var(--x) + 692px)!important}.who::after{display:none}#wall::before{background:linear-gradient(75deg,#07070df7 34%,#07070dd0 48%,#07070d00 70%)}}
+/* smooth: nothing is pinned, the page always moves with the scroll */
+#oneW,#sameW{height:auto!important}.js .holdr>section{position:relative;top:auto}#tools{min-height:0!important;overflow:clip}#tools .pin{position:relative}
+.beats{position:absolute;z-index:4;left:calc(var(--x) - 8px);bottom:10px;display:flex}.beats{border-radius:14px;background:#07070db8}.beats button{padding:20px 8px;cursor:pointer}.beats i{display:block;width:30px;height:4px;border-radius:2px;background:#6E6E7A;transition:background .3s}.beats button:hover i{background:#A9A9B2}.beats [aria-current] i{background:#FF7940}
