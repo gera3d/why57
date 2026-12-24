@@ -377,7 +377,7 @@ const staged=(sel,list)=>{const el=$(sel),b=list.map(([q,ms,o])=>({e:q?$$(q,el):
 const qshow=(b,d)=>b.e.forEach(x=>{x.style.setProperty('--q',d+'ms');x.classList.add('in');setTimeout(()=>{x.classList.remove('q9');x.style.removeProperty('--q')},d*1.25+60)});
 function qflush(s){if(qc&&qc.s===s){qc.b.end?.();qc=null}while(s.i<s.b.length){const b=s.b[s.i++];qshow(b,240);b.end?.()}}
 const qin=b=>!b.e[0]||b.e[0].getBoundingClientRect().top<innerHeight*.95;
-function qgo(t){qr=0;const dt=Math.min(60,Math.max(0,t-qt));qt=t;const v=t-st9<150?sv9:0,k=quiet()?.2:Math.max(.2,1-Math.max(0,v-.4)/1.4);
+function qgo(t){qr=0;const dt=Math.min(700,Math.max(0,t-qt));qt=t;const v=t-st9<150?sv9:0,k=quiet()?.2:Math.max(.2,1-Math.max(0,v-.4)/1.4);
   let L=-1;SQ.forEach((s,i)=>{if(lead(s.el))L=i});SQ.forEach((s,i)=>{if((s.i<s.b.length||qc&&qc.s===s)&&(i<L||s.el.getBoundingClientRect().bottom<innerHeight*.15))qflush(s)});
   if(now&&now.id==='#top'&&scrollY<innerHeight*.3)return qnext();
   const P=SQ.filter(s=>s.i<s.b.length&&qin(s.b[s.i])),fresh=P.find(s=>!s.i&&(P.length<2||s.b[0].e[0].getBoundingClientRect().top<innerHeight*.78));
