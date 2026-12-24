@@ -9,7 +9,7 @@ const choose=v=>{try{v?localStorage.setItem(KEY,'on'):localStorage.removeItem(KE
   window.why57Analytics?.track(v?'motion_turned_on':'motion_turned_off',{conversion_stage:'micro'});location.reload()};
 /* the stylesheets hold still by themselves, so switch those rules off too */
 const free=()=>{for(const s of document.styleSheets){let R;try{R=s.cssRules}catch{continue}
-  for(const r of R)if(r.media&&/prefers-reduced-motion/.test(r.media.mediaText))r.media.mediaText='not all'}};
+  for(const r of R)if(r.media&&/prefers-reduced-motion/.test(r.media.mediaText))r.media.mediaText = /no-preference/.test(r.media.mediaText) ? r.media.mediaText.replace(/\s*and\s*\(prefers-reduced-motion:\s*no-preference\)/g, '') : 'not all'}};
 if(on)free();
 addEventListener('DOMContentLoaded',()=>{
   if(on){free();const f=document.querySelector('footer a[href$="privacy.html"]');if(!f)return;
