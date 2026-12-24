@@ -153,7 +153,7 @@ function page(id){const P=PAGES[id];if(vc)vc.dead=true;vc=ctl();const c=vc,K=kit
   const line=[];let going=false;const run=()=>{if(going||!line.length)return;going=true;line.shift().classList.add('in');setTimeout(()=>{going=false;run()},line.length>5?50:120)};
   eyes=new IntersectionObserver(L=>{L.forEach(x=>{if(x.isIntersecting||x.boundingClientRect.bottom<0){eyes.unobserve(x.target);line.push(x.target)}});run()},{root:document,rootMargin:'0px 0px -6% 0px'});$$('.r:not(.in)',view).forEach(e=>eyes.observe(e));
   // the ring fills to the seconds these lines take, and the lines arrive behind it
-  const m=view.querySelector('.min');if(m){const need=+m.dataset.need,svg=m.querySelector('svg'),num=m.querySelector('.mring b');num.textContent=0;K.watch(m,(v,x)=>{if(!v&&x.boundingClientRect.bottom>0||m.classList.contains('go'))return;m.classList.add('go');c.tween(700,u=>{const k=Math.round(ease(u)*need);lit(svg,k);num.textContent=k}).catch(()=>{})},{threshold:.3})}}
+  const m=view.querySelector('.min');if(m){const need=+m.dataset.need,svg=m.querySelector('svg'),num=m.querySelector('.mring b');num.textContent=0;K.watch(m,(v,x)=>{if(!v&&x.boundingClientRect.bottom>0||m.classList.contains('go'))return;m.classList.add('go');c.tween(700,u=>{const k=Math.round(ease(u)*need);lit(svg,k);num.textContent=k}).catch(()=>{})},{threshold:.12})}}
 
 /* ===== page kit: what a page file can use, all of it stops by itself when the visitor leaves ===== */
 let kc=null;
@@ -200,3 +200,4 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)
 addEventListener('pageshow',e=>{if(e.persisted){$$('[style*="view-transition-name"]').forEach(x=>x.style.viewTransitionName='');if(HOME){look();near();dwake()}bar_()}});
 addEventListener('pagehide',()=>au.pause());
 const PAGES={};function start(id,P){PAGES[id]=P;if(window.__pre)return;page(id);bar_()}
+/* timing on pages */
