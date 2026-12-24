@@ -528,3 +528,9 @@ html:has(>body[data-page=home]){scroll-padding-top:0}
 /* attention: the word stays readable on top of the pile, and the button is the last thing to light up */
 #same .old h2{z-index:39;pointer-events:none;text-shadow:0 0 .35em #0b0b12,0 0 .12em #0b0b12}
 @media(prefers-reduced-motion:no-preference){#cost .b.fed{animation:fed .9s cubic-bezier(.2,.7,.2,1) both}}
+/* turns: each thing in the pile lands before the next one falls */
+@media(prefers-reduced-motion:no-preference){.it.in{transition:opacity .08s,scale .12s cubic-bezier(.2,.8,.3,1),box-shadow .25s}}
+/* turns: the words hold still, so the only thing moving is the picture */
+.js #home .r,.js #view .r{opacity:1;transform:none;transition:none}
+.js #home :is(.two,#nine .sub,#nine blockquote,#nine .acts){transition:opacity .5s}
+.js #home :is(.two,#nine .sub,#nine blockquote,#nine .acts):not(.in){opacity:0}
