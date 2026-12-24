@@ -153,7 +153,7 @@ function page(id){const P=PAGES[id];if(vc)vc.dead=true;vc=ctl();const c=vc,K=kit
   const line=[];let going=false;const run=()=>{if(going||!line.length)return;going=true;line.shift().classList.add('in');setTimeout(()=>{going=false;run()},line.length>5?50:120)};
   eyes=new IntersectionObserver(L=>{L.forEach(x=>{if(x.isIntersecting||x.boundingClientRect.bottom<0){eyes.unobserve(x.target);line.push(x.target)}});run()},{root:document,rootMargin:'0px 0px -6% 0px'});$$('.r:not(.in)',view).forEach(e=>eyes.observe(e));
   // the ring fills to the seconds these lines take, and the lines arrive behind it
-  const m=view.querySelector('.min');if(m){const need=+m.dataset.need,svg=m.querySelector('svg'),num=m.querySelector('.mring b');num.textContent=0;K.watch(m,(v,x)=>{if(!v&&x.boundingClientRect.bottom>0||m.classList.contains('go'))return;m.classList.add('go');c.tween(1500,u=>{const k=Math.round(ease(u)*need);lit(svg,k);num.textContent=k}).catch(()=>{})},{threshold:.3})}}
+  const m=view.querySelector('.min');if(m){const need=+m.dataset.need,svg=m.querySelector('svg'),num=m.querySelector('.mring b');num.textContent=0;K.watch(m,(v,x)=>{if(!v&&x.boundingClientRect.bottom>0||m.classList.contains('go'))return;m.classList.add('go');c.tween(700,u=>{const k=Math.round(ease(u)*need);lit(svg,k);num.textContent=k}).catch(()=>{})},{threshold:.3})}}
 
 /* ===== page kit: what a page file can use, all of it stops by itself when the visitor leaves ===== */
 let kc=null;
@@ -161,6 +161,7 @@ const leave=()=>{if(!kc)return;const c=kc;kc=null;c.dead=true;for(const f of c.o
 function kit(id){const c=ctl();c.out=[];kc=c;const D=document,off=f=>c.out.push(f),on=(t,e,f,o)=>{t.addEventListener(e,f,o);off(()=>t.removeEventListener(e,f,o))};
   const watch=(el,f,o={})=>{const e=new IntersectionObserver(L=>L.forEach(x=>f(x.isIntersecting,x)),{root:D,...o});e.observe(el);off(()=>e.disconnect());return e};
   // a drawing that runs only while it is on screen. draw(ctx,width,height,seconds,step)
+  /* timing: pictures tied to the scroll keep up with a quick hand */
   /* attention: it plays for a few seconds, then comes to rest so the words can be read. Scrolling, touching it or a change in what
      it shows wakes it. A drawing that is mostly off screen holds still for the one that isn't */
   const canvas=(el,draw,o={})=>{const g=el.getContext('2d');let W=0,H=0,t=0,last=0,raf=0,vis=false,stop=false,left=6,pace=1;const free=!!el.closest('.sl-hold');
@@ -183,7 +184,7 @@ function kit(id){const c=ctl();c.out=[];kc=c;const D=document,off=f=>c.out.push(
   const scene=(el,run,end,o={})=>{if(calm){end?.();return}const e=watch(el,(v,x)=>{if(v||x.boundingClientRect.bottom<0){e.unobserve(el);q.push({el,run,end});next()}},{threshold:o.at??.35})};
   return{id,c,calm,$,$$,esc,ease,clamp1,part,ring,figure,lit,quick,faq,by,close:close_,next:next_,pick,LIVE,CAL,
     get phone(){return matchMedia('(max-width:760px),(max-aspect-ratio:1/1)').matches},media:f=>`${ROOT}site/media/p/${id}/${f}`,
-    off,on,watch,canvas,scene,wait:c.wait,tween:c.tween,scroll:(el,paint,o={})=>add(rise(el,o.from??.9,o.to??.3),paint,o),hold:(wrap,stick,paint,o={})=>add(hold(wrap,stick),paint,{keep:false,...o}),
+    off,on,watch,canvas,scene,wait:c.wait,tween:c.tween,scroll:(el,paint,o={})=>add(rise(el,o.from??.9,o.to??.3),paint,{...o,rate:Math.max(o.rate??0,2.6)}),hold:(wrap,stick,paint,o={})=>add(hold(wrap,stick),paint,{keep:false,...o}),
     to:el=>glide(el.getBoundingClientRect().top+scrollY-76),async copy(text){try{await navigator.clipboard.writeText(text);return true}catch{return false}}}}
 /* the top bar steps aside while you read down, and returns when you scroll up */
 const top_=$('#bar');let ly=0;function under(){let e=HOME?null:document.elementsFromPoint(innerWidth/2,(top_.offsetHeight||72)-2).find(x=>view.contains(x)),l=false;for(;e&&e!==document.body;e=e.parentElement){const m=getComputedStyle(e).backgroundColor.match(/[\d.]+/g);if(m&&(m[3]===undefined||+m[3]>.5)){l=+m[0]+ +m[1]+ +m[2]>560;if(e.offsetWidth>innerWidth*.9)break;l=false}}top_.classList.toggle('lt',l)}
