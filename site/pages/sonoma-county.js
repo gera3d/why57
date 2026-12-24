@@ -5,8 +5,8 @@ const glow=(g,x,y,r,c,a)=>{if(a<=.004||r<=0)return;const s=g.createRadialGradien
 function tag(g,s,x,y,{ok=false,a=1,fs=15,rot=0,plain=false,side=0}={}){if(a<=.01)return;g.save();g.globalAlpha*=a;g.globalCompositeOperation='source-over';g.font=`600 ${fs}px Inter,system-ui,sans-serif`;const tw=g.measureText(s).width,h=fs*2.5,w=tw+h*(plain?.76:1.3);g.translate(x+side*w/2,y);g.rotate(rot);
  g.fillStyle=ok?'#F4F4F6':'#1B1B25';g.beginPath();g.roundRect(-w/2,-h/2,w,h,h*.27);g.fill();if(!ok){g.strokeStyle='#5c5c68';g.lineWidth=1;g.stroke()}g.fillStyle=ok?'#07070D':'#EDEDEF';g.textBaseline='middle';g.textAlign='left';g.fillText(s,-w/2+h*.38,1);
  if(!plain){const X=w/2-h*.46,k=h*.13;if(ok){g.strokeStyle='#E04C28';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(X-k*1.2,0);g.lineTo(X-k*.3,k);g.lineTo(X+k*1.3,-k*1.1);g.stroke()}else{g.fillStyle='#FF7940';g.beginPath();g.arc(X,0,3.2,0,7);g.fill()}}g.restore()}
-/* smooth: the picture tells its story on its own clock; the page never stops for it */
-const pinned=(K,w,f)=>K.story(w,f,{label:'The story, step by step',beats:[[0,0],[4.5,.12],[12,.66],[13,.68],[18,1]],stops:[0,.64,1],from:[0,.14,.67]});
+// a pinned scene. With reduced motion it follows the scroll directly, without easing
+const pinned=(K,w,f)=>{const s=w.firstElementChild;/* scroll: starts where the picture starts moving and ends where it stops */const at=p=>{const k=[[0,.12],[.46,.58],[.5,.62],[1,.97]];for(let i=1;i<k.length;i++)if(p<=k[i][0]){const[a,b]=k[i-1],[x,y]=k[i];return b+(y-b)*(p-a)/(x-a)}};if(!K.calm)return K.hold(w,s,p=>f(at(p)),{rate:9});const go=()=>f(K.clamp1(-w.getBoundingClientRect().top/Math.max(1,w.offsetHeight-s.offsetHeight)));K.on(window,'scroll',go,{passive:true});go()};
 const steps=(h,l,c='')=>`<section class="steps lite ${c}"><h2 class="r">${h}</h2><ol>${l.map(([a,b])=>`<li class="r"><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol></section>`;
 const say=(root,i)=>[...root.children].forEach((e,j)=>{if(e.classList.contains('on')!==(i===j)||e.inert!==(i!==j)){e.classList.toggle('on',i===j);e.inert=i!==j}});
 // the ending: the page's own picture comes back, finished, then the way to the next page

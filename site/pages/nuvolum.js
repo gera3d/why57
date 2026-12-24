@@ -11,8 +11,10 @@ function csStep(now){csRaf=0;if(!csK)return;const dt=Math.min(.05,Math.max(.001,
     s.t=calm?1e3:s.t+dt*(s.hero&&scrollY>30?5:1);if(s.paint(s.at,s.t,dt))more=true}
   if(more&&!calm)csRaf=requestAnimationFrame(csStep)}
 function csOpen(K){csK=K;csList=[];csRaf=0;$$('[data-n]',view).forEach(e=>figure(e,e.dataset.n));{const b=view.querySelector('.cs-said blockquote'),w=b?$$('span',b):[];if(b)K.scroll(b,p=>w.forEach((e,i)=>{const u=part(p,i/w.length*.85,i/w.length*.85+.15);e.style.color=`rgb(${csMix(126,237,u)|0},${csMix(126,237,u)|0},${csMix(138,239,u)|0})`}),{from:.85,to:.5,rate:1.2})}K.on(window,'scroll',csWake,{passive:true});K.off(()=>{cancelAnimationFrame(csRaf);csRaf=0;csList=[];csK=null})}
-/* smooth: a scene that plays on its own clock. The page never stops for it */
-const csTell=(w,o)=>{const h=csK.story(w,()=>csWake(),o);return()=>h.at};
+/* scroll: starts where the picture starts moving and ends where it stops */
+const csAlong=(w,k)=>()=>{const p=clamp1(csPin(w)());for(let i=1;i<k.length;i++)if(p<=k[i][0]){const[a,b]=k[i-1],[x,y]=k[i];return b+(y-b)*(p-a)/(x-a)}};
+/* how far through a pinned scene we are. k above 1 finishes the scene early, so the last picture holds still before it lets go */
+const csPin=(w,k=1)=>()=>-k*w.getBoundingClientRect().top/Math.max(1,w.offsetHeight-innerHeight);
 const csMix=(a,b,u)=>a+(b-a)*u,csTau=Math.PI*2;
 const csRnd=s=>()=>(s=s*16807%2147483647)/2147483647;
 /* a canvas matched to its box */
@@ -31,7 +33,7 @@ const csFair=id=>`<p class="cs-fair r"><b>To be fair:</b> ${esc(STORIES[id].fair
 const csQuote=(q,who,fair='')=>`<section class="cs-said"><blockquote class="r">${`“${q}”`.split(' ').map(w=>`<span>${w}</span>`).join(' ')}</blockquote><div><cite class="r">${who}</cite>${fair}</div></section>`;
 const csEnd=(K,id,h,p)=>{const n=STORIES[id].next;return K.close(h,p,'Book a call','<small>Free, 30 minutes.</small>',[n,STORIES[n].n,'Next story'])};
 /* steps beside a pinned picture: one lit at a time, and each one can be clicked */
-function csSteps(pinW,list,stops,k0=1){const li=$$('li',list);let cur=-1;li.forEach((l,i)=>l.querySelector('button')?.addEventListener('click',()=>{pinW.jump(csMix(stops[i],stops[i+1]??1,.75))}));
+function csSteps(pinW,list,stops,k0=1){const li=$$('li',list);let cur=-1;li.forEach((l,i)=>l.querySelector('button')?.addEventListener('click',()=>{const r=pinW.getBoundingClientRect();glide(scrollY+r.top+(pinW.offsetHeight-innerHeight)*csMix(stops[i],stops[i+1]??1,.75)/k0,700)}));
   return p=>{let k=0;stops.forEach((s,i)=>{if(p>=s)k=i});if(k===cur)return k;cur=k;li.forEach((l,i)=>{l.classList.toggle('on',i===k);l.classList.toggle('past',i<k);l.querySelector('button')?.setAttribute('aria-current',i===k?'step':'false')});return k}}
 /* ===== Nuvolum: a wall of 200 sites. Every front is different. Flip them over, and every back is the same ===== */
 const NU_P=['Hosting','Domains','Video delivery','Analytics','Forms','Mobile checks'];
@@ -62,7 +64,7 @@ ${csEnd(K,'nuvolum','What do you rebuild every time?','Bring your last project�
 on(v,K){csOpen(K);const w=v.querySelector('.nu-pin'),cv=w.querySelector('canvas'),x=cv.getContext('2d'),words=[...w.querySelector('.nu-w').children],btn=w.querySelector('.nu-swap');let mx=-9,my=0;const fl=new Float32Array(200);w.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const b=cv.getBoundingClientRect();mx=e.target.closest('.nu-w>div>*')?-9:e.clientX-b.left;my=e.clientY-b.top;csWake()});w.addEventListener('pointerleave',()=>{mx=-9;csWake()});cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;if(Math.hypot(X-mx,Y-my)<40)mx=-9;else{mx=X;my=Y}csWake()});let phase=-1,f,G={},bk,face=0,want=0,pick=3;
  const say=k=>{if(k===phase)return;phase=k;words.forEach((e,i)=>{e.classList.toggle('nu-on',i===k);e.inert=i!==k})};say(0);
  const SW=180,SH=120,spr=Array.from({length:200},(_,i)=>{const c=document.createElement('canvas');c.width=SW;c.height=SH;return c}),sb=document.createElement('canvas');sb.width=SW;sb.height=SH;const paintAll=()=>{spr.forEach((c,i)=>nuFront(c.getContext('2d'),i,SW,SH));nuBack(sb.getContext('2d'),SW,SH,6)};paintAll();document.fonts?.ready.then(()=>{paintAll();csWake()});
- const S=csScene(w,{raw:csTell(w,{label:'The story, step by step',beats:[[0,0],[4.5,.09],[8,.5],[11.5,.55],[14.5,1]],stops:[0,.52,1],from:[0,.1,.62]}),rate:.62,warm:1,size(){f=csFit(cv,1.75);const{W,H}=f,T=tall();G=T?{c:10,r:20,cw:W/4.4,ox:W*.5,oy:H*.74,rot:-.1}:{c:20,r:10,cw:Math.max(104,W/11.4),ox:W*.72,oy:H*.52,rot:-.12};G.ch=G.cw*2/3;G.gx=G.cw*1.09;G.gy=G.ch*1.13;G.T=T;const a=words[0].querySelector('.acts');const b0=cv.getBoundingClientRect().top;G.w1=words[1].lastElementChild.getBoundingClientRect().bottom-b0;G.wy=Math.min(H-120,a.getBoundingClientRect().bottom-cv.getBoundingClientRect().top-14);G.w2=btn.getBoundingClientRect().bottom-cv.getBoundingClientRect().top},
+ const S=csScene(w,{raw:csAlong(w,[[0,.095],[.06,.15],[.08,.2],[.46,.385],[.485,.563],[1,.84]]),rate:9,warm:1,size(){f=csFit(cv,1.75);const{W,H}=f,T=tall();G=T?{c:10,r:20,cw:W/4.4,ox:W*.5,oy:H*.74,rot:-.1}:{c:20,r:10,cw:Math.max(104,W/11.4),ox:W*.72,oy:H*.52,rot:-.12};G.ch=G.cw*2/3;G.gx=G.cw*1.09;G.gy=G.ch*1.13;G.T=T;const a=words[0].querySelector('.acts');const b0=cv.getBoundingClientRect().top;G.w1=words[1].lastElementChild.getBoundingClientRect().bottom-b0;G.wy=Math.min(H-120,a.getBoundingClientRect().bottom-cv.getBoundingClientRect().top-14);G.w2=btn.getBoundingClientRect().bottom-cv.getBoundingClientRect().top},
   paint(p,t,dt){const{W,H,d}=f;if(!W)return;const T=G.T,z=ease(part(p,.56,.84)),turn=part(p,.12,.5);say(p<.1?0:p<.62?1:2);
    const hc=T?4:9,hr=T?9:4,hx=(hc-(G.c-1)/2)*G.gx,hy=(hr-(G.r-1)/2)*G.gy,bigW=T?Math.min(W*.86,(H-400)*1.5):Math.min(W*.42,H*.86),s=Math.exp(Math.log(bigW/G.cw)*z),rot=G.rot*(1-z),tx=T?W/2:W*.73,ty=T?H-bigW/3-54:H*.51,A=[csMix(G.ox,tx-hx*s,z),csMix(G.oy,ty-hy*s,z)];
    if(Math.abs(want-face)>.001){face+=(want-face)*(1-Math.exp(-dt*7))}else face=want;

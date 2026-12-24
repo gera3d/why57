@@ -104,5 +104,5 @@
 #view.bay-area .ba-gap svg{max-width:270px;margin-bottom:16px}
 #view.bay-area .ba-also a{line-height:1.9}
 }
-/* smooth: not pinned */
-#view.bay-area .ba-hold{height:auto}#view.bay-area .ba-hold .sl-pin{position:relative}
+/* scroll: only as long as the picture needs */
+@media(prefers-reduced-motion:no-preference){#view.bay-area .ba-hold{height:270svh}}

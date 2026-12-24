@@ -11,8 +11,8 @@ function csStep(now){csRaf=0;if(!csK)return;const dt=Math.min(.05,Math.max(.001,
     s.t=calm?1e3:s.t+dt*(s.hero&&scrollY>30?5:1);if(s.paint(s.at,s.t,dt))more=true}
   if(more&&!calm)csRaf=requestAnimationFrame(csStep)}
 function csOpen(K){csK=K;csList=[];csRaf=0;$$('[data-n]',view).forEach(e=>figure(e,e.dataset.n));{const b=view.querySelector('.cs-said blockquote'),w=b?$$('span',b):[];if(b)K.scroll(b,p=>w.forEach((e,i)=>{const u=part(p,i/w.length*.85,i/w.length*.85+.15);e.style.color=`rgb(${csMix(126,237,u)|0},${csMix(126,237,u)|0},${csMix(138,239,u)|0})`}),{from:.85,to:.5,rate:1.2})}K.on(window,'scroll',csWake,{passive:true});K.off(()=>{cancelAnimationFrame(csRaf);csRaf=0;csList=[];csK=null})}
-/* smooth: a scene that plays on its own clock. The page never stops for it */
-const csTell=(w,o)=>{const h=csK.story(w,()=>csWake(),o);return()=>h.at};
+/* how far through a pinned scene we are. k above 1 finishes the scene early, so the last picture holds still before it lets go */
+const csPin=(w,k=1)=>()=>-k*w.getBoundingClientRect().top/Math.max(1,w.offsetHeight-innerHeight);
 const csMix=(a,b,u)=>a+(b-a)*u,csTau=Math.PI*2;
 const csRnd=s=>()=>(s=s*16807%2147483647)/2147483647;
 /* a canvas matched to its box */
@@ -31,7 +31,7 @@ const csFair=id=>`<p class="cs-fair r"><b>To be fair:</b> ${esc(STORIES[id].fair
 const csQuote=(q,who,fair='')=>`<section class="cs-said"><blockquote class="r">${`“${q}”`.split(' ').map(w=>`<span>${w}</span>`).join(' ')}</blockquote><div><cite class="r">${who}</cite>${fair}</div></section>`;
 const csEnd=(K,id,h,p)=>{const n=STORIES[id].next;return K.close(h,p,'Book a call','<small>Free, 30 minutes.</small>',[n,STORIES[n].n,'Next story'])};
 /* steps beside a pinned picture: one lit at a time, and each one can be clicked */
-function csSteps(pinW,list,stops,k0=1){const li=$$('li',list);let cur=-1;li.forEach((l,i)=>l.querySelector('button')?.addEventListener('click',()=>{pinW.jump(csMix(stops[i],stops[i+1]??1,.75))}));
+function csSteps(pinW,list,stops,k0=1){const li=$$('li',list);let cur=-1;li.forEach((l,i)=>l.querySelector('button')?.addEventListener('click',()=>{const r=pinW.getBoundingClientRect();glide(scrollY+r.top+(pinW.offsetHeight-innerHeight)*csMix(stops[i],stops[i+1]??1,.75)/k0,700)}));
   return p=>{let k=0;stops.forEach((s,i)=>{if(p>=s)k=i});if(k===cur)return k;cur=k;li.forEach((l,i)=>{l.classList.toggle('on',i===k);l.classList.toggle('past',i<k);l.querySelector('button')?.setAttribute('aria-current',i===k?'step':'false')});return k}}
 /* ===== UX Owl: a dark wall of ads. The phone rings, and the light finds the ad behind the call ===== */
 const OW_=[ // the wall: kind, words. The first number names the caller it brings in

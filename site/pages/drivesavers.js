@@ -11,8 +11,10 @@ function csStep(now){csRaf=0;if(!csK)return;const dt=Math.min(.05,Math.max(.001,
     s.t=calm?1e3:s.t+dt*(s.hero&&scrollY>30?5:1);if(s.paint(s.at,s.t,dt))more=true}
   if(more&&!calm)csRaf=requestAnimationFrame(csStep)}
 function csOpen(K){csK=K;csList=[];csRaf=0;$$('[data-n]',view).forEach(e=>figure(e,e.dataset.n));{const b=view.querySelector('.cs-said blockquote'),w=b?$$('span',b):[];if(b)K.scroll(b,p=>w.forEach((e,i)=>{const u=part(p,i/w.length*.85,i/w.length*.85+.15);e.style.color=`rgb(${csMix(126,237,u)|0},${csMix(126,237,u)|0},${csMix(138,239,u)|0})`}),{from:.85,to:.5,rate:1.2})}K.on(window,'scroll',csWake,{passive:true});K.off(()=>{cancelAnimationFrame(csRaf);csRaf=0;csList=[];csK=null})}
-/* smooth: a scene that plays on its own clock. The page never stops for it */
-const csTell=(w,o)=>{const h=csK.story(w,()=>csWake(),o);return()=>h.at};
+/* scroll: starts where the picture starts moving and ends where it stops */
+const csAlong=(w,k)=>()=>{const p=clamp1(csPin(w)());for(let i=1;i<k.length;i++)if(p<=k[i][0]){const[a,b]=k[i-1],[x,y]=k[i];return b+(y-b)*(p-a)/(x-a)}};
+/* how far through a pinned scene we are. k above 1 finishes the scene early, so the last picture holds still before it lets go */
+const csPin=(w,k=1)=>()=>-k*w.getBoundingClientRect().top/Math.max(1,w.offsetHeight-innerHeight);
 const csMix=(a,b,u)=>a+(b-a)*u,csTau=Math.PI*2;
 const csRnd=s=>()=>(s=s*16807%2147483647)/2147483647;
 /* a canvas matched to its box */
@@ -31,7 +33,7 @@ const csFair=id=>`<p class="cs-fair r"><b>To be fair:</b> ${esc(STORIES[id].fair
 const csQuote=(q,who,fair='')=>`<section class="cs-said"><blockquote class="r">${`“${q}”`.split(' ').map(w=>`<span>${w}</span>`).join(' ')}</blockquote><div><cite class="r">${who}</cite>${fair}</div></section>`;
 const csEnd=(K,id,h,p)=>{const n=STORIES[id].next;return K.close(h,p,'Book a call','<small>Free, 30 minutes.</small>',[n,STORIES[n].n,'Next story'])};
 /* steps beside a pinned picture: one lit at a time, and each one can be clicked */
-function csSteps(pinW,list,stops,k0=1){const li=$$('li',list);let cur=-1;li.forEach((l,i)=>l.querySelector('button')?.addEventListener('click',()=>{pinW.jump(csMix(stops[i],stops[i+1]??1,.75))}));
+function csSteps(pinW,list,stops,k0=1){const li=$$('li',list);let cur=-1;li.forEach((l,i)=>l.querySelector('button')?.addEventListener('click',()=>{const r=pinW.getBoundingClientRect();glide(scrollY+r.top+(pinW.offsetHeight-innerHeight)*csMix(stops[i],stops[i+1]??1,.75)/k0,700)}));
   return p=>{let k=0;stops.forEach((s,i)=>{if(p>=s)k=i});if(k===cur)return k;cur=k;li.forEach((l,i)=>{l.classList.toggle('on',i===k);l.classList.toggle('past',i<k);l.querySelector('button')?.setAttribute('aria-current',i===k?'step':'false')});return k}}
 /* ===== DriveSavers: a lost photo put back together, then one customer's worst day, followed all the way round to the next person ===== */
 const DR_Q='hard drive clicking, photos gone';
@@ -65,9 +67,9 @@ on(v,K){csOpen(K);
    const n=tiles.filter(q=>t>q.d+.42).length/tiles.length;x.fillStyle='#A9A9B2';x.font='500 15px Inter,sans-serif';x.textBaseline='top';x.fillText('the_last_summer.jpg',X,Y+h+14);const say=n>=1?'Recovered':Math.floor(n*100)+'%';x.fillStyle='#EDEDEF';x.font='700 15px Inter,sans-serif';x.fillText(say,X+w-x.measureText(say).width,Y+h+14);x.fillStyle='#FF7940';x.fillRect(X,Y+h+4,w*n,2);x.globalAlpha=1;return t<6.9}})}
  {const w=v.querySelector('.dr-pin'),s=w.querySelector('.dr-strip'),A=$$('article',s),ty=w.querySelector('.dr-type'),bar=w.querySelector('.dr-line i');let far=0,stops=[];
   if(calm)w.classList.add('dr-still');
-  csScene(w,{raw:csTell(w,{label:'One customer, step by step',beats:[[0,0],[15,1]],stops:calm?null:[.08,.285,.49,.695,1],from:[0,.182,.387,.592,.797]}),rate:.75,size(){const b=s.parentElement.clientWidth;stops=A.map(a=>a.offsetLeft-A[0].offsetLeft);far=calm?0:stops[4]-(tall()?0:b-2*A[0].offsetLeft-A[4].offsetWidth)},paint(p){if(calm){ty.textContent=DR_Q;A.forEach(a=>a.classList.add('dr-on','dr-now'));return}
+  csScene(w,{raw:csAlong(w,tall()?[[0,.04],[1,.9]]:[[0,.05],[.89,.655],[.92,.785],[1,.83]]),rate:9,size(){const b=s.parentElement.clientWidth;stops=A.map(a=>a.offsetLeft-A[0].offsetLeft);far=calm?0:stops[4]-(tall()?0:b-2*A[0].offsetLeft-A[4].offsetWidth)},paint(p){if(calm){ty.textContent=DR_Q;A.forEach(a=>a.classList.add('dr-on','dr-now'));return}
    // the strip eases to each moment and rests there
-   const q=part(p,.08,.9)*4,i=Math.min(3,Math.floor(q)),u=i+ease(clamp1((q-i-.18)/.64)),X=Math.min(far,csMix(stops[i],stops[i+1],u-i));s.style.transform=`translateX(${-X}px)`;ty.textContent=DR_Q.slice(0,Math.round(DR_Q.length*part(p,-.06,.1)));A.forEach((a,k)=>{a.classList.toggle('dr-on',u>k-.45);a.classList.toggle('dr-now',Math.round(u)===k)});bar.style.transform=`scaleX(${part(p,0,.98)})`}})}
+   const q=part(p,.08,.9)*4,i=Math.min(3,Math.floor(q)),u=i+ease(clamp1((q-i-.03)/.94)),X=Math.min(far,csMix(stops[i],stops[i+1],u-i));s.style.transform=`translateX(${-X}px)`;ty.textContent=DR_Q.slice(0,Math.round(DR_Q.length*part(p,-.06,.1)));A.forEach((a,k)=>{a.classList.toggle('dr-on',u>k-.45);a.classList.toggle('dr-now',Math.round(u)===k)});bar.style.transform=`scaleX(${part(p,0,.98)})`}})}
  {const a=v.querySelector('.dr-300'),cv=a.querySelector('canvas'),g=cv.getContext('2d');let f;const n0=300;csScene(a,{size(){f=csFit(cv)},raw:()=>(innerHeight*.85-a.getBoundingClientRect().top)/(innerHeight*.6),rate:.8,paint(p){const{W,H,d}=f;if(!W)return;a.p=Math.max(a.p||0,p);const c=Math.round(Math.sqrt(n0*W/H)),rw=Math.ceil(n0/c),q=Math.min(W/c,H/rw),n=Math.round(n0*a.p);g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);for(let i=0;i<n0;i++){const X=(i%c+.5)*q,Y=(Math.floor(i/c)+.5)*q,s=q*.34;g.fillStyle=i<n?(n-i<8&&a.p<1?'#FF7940':'#E04C28'):'#CFCFD6';g.beginPath();g.moveTo(X-s,Y-s*.8);g.lineTo(X+s,Y-s*.8);g.lineTo(X,Y+s*.95);g.fill()}}});
   const b=v.querySelector('.dr-bars');K.scroll(b,p=>b.style.setProperty('--f',csMix(1,1.27,ease(p))),{from:.85,to:.4})}}};
 })());
