@@ -54,7 +54,7 @@ function dstep(t){draf=0;const dt=Math.min(.05,Math.max(.001,(t-dlast)/1000));dl
   for(const k in drives){const d=drives[k];if(d.off)continue;if(d.when&&!d.go){const past=d.el.getBoundingClientRect().bottom<0;if(past){d.go=true;d.at=1}/* timing: it starts at once. If the one before is still going, that one ends as soon as this one matters */else if(d.when()){const a=acting();if(quiet())endDrive(d);else if(!a||a===d.el)d.go=true;else if(d.raw()>.1){cutShort(a);d.go=true}else more=true}}const w=d.when?+!!d.go:clamp1(d.raw());d.want=d.keep?Math.max(d.want,w):w;const gap=d.want-d.at;if(Math.abs(gap)>.0005){const s=d.when?gap:gap*(1-Math.exp(-dt*10));d.at+=Math.sign(s)*Math.min(Math.abs(s),d.rate*dt);if(d.when){const f=clamp1(d.raw())-d.at;if(f>0)d.at+=f*(1-Math.exp(-dt*22))}more=true}else d.at=d.want;if(d.at!==d.shown){d.paint(d.at);d.shown=d.at;if(d.when&&d.at>=1){freed=performance.now();setTimeout(look,340)}}}
   if(more)draf=requestAnimationFrame(dstep)}
 const clamp1=u=>Math.min(1,Math.max(0,u)),part=(p,a,b)=>clamp1((p-a)/(b-a));
-function settle(){for(const s of scenes)if(s.state==='on')finish(s);const a=acting();if(a)cutShort(a)}
+function settle(){for(const s of SQ)if(s.i&&s.i<s.b.length||qc&&qc.s===s)qflush(s);for(const s of scenes)if(s.state==='on')finish(s);const a=acting();if(a)cutShort(a)}
 /* what explains the 9,000 waits until the number has landed */
 const AFTER9=e=>e.matches('#nine .sub,#nine blockquote,#nine .acts');
 /* words arrive one after another, the moment they come into view */
@@ -82,10 +82,11 @@ function frame(){for(const b of $$('.stage[data-pos]')){if(PH&&/slit1|pieces1/.t
     if(b.dataset.v==='hero'){document.documentElement.style.setProperty('--hx',1130*k-(1600*k-w)*X/100+'px');const r=180*k,x=1130*k-(1600*k-w)*X/100,y=e.offsetTop+520*k-(1000*k-h)*Y/100,s=$('#film').style;s.left=x-r+'px';s.top=y-r+'px';s.width=s.height=2*r+'px'}}}
 
 /* 1. mess falls in, the ring lights, one clean line comes out */
-const H=$('#top'),one=H.querySelector('.one'),two=H.querySelector('.two'),foot=H.querySelector('.foot');
-scene('#top',{async run(c){one.classList.add('in');foot.classList.add('in');await Promise.race([clips.hero.load(),c.wait(5000)]);c.ok();clips.hero.v.defaultPlaybackRate=clips.hero.v.playbackRate=1.75;await clips.hero.run(c);two.classList.add('in');await c.wait(620);$('#film').classList.add('in');await c.wait(500)},end(){clips.hero.last();$('#film').classList.add('in')},back(){clips.hero.first();$('#film').classList.remove('in')}});
+const H=$('#top'),one=H.querySelector('.one'),two=H.querySelector('.two'),foot=H.querySelector('.foot'),foot9=[...foot.querySelectorAll('.sub,.ask1 .b,.ask1 small,.heroRev')];let off9;if(!calm)[one,two,...foot9].forEach(e=>e.classList.add('q9'));
+const offer9=async wait=>{for(const e of foot9)if(!e.classList.contains('in')){e.classList.add('in');setTimeout(()=>e.classList.remove('q9'),750);if(wait)await wait(320)}};
+scene('#top',{async run(c){one.classList.add('in');foot.classList.add('in');await Promise.race([clips.hero.load(),c.wait(5000)]);c.ok();clips.hero.v.defaultPlaybackRate=clips.hero.v.playbackRate=2.1;await clips.hero.run(c,[[2.95,()=>two.classList.add('in')],[3.8,()=>{off9=offer9(c.wait).then(()=>{c.ok();$('#film').classList.add('in')}).catch(()=>{})}]]);two.classList.add('in');await off9;await c.wait(300)},end(){[one,two,foot].forEach(e=>e.classList.add('in'));offer9();clips.hero.last();$('#film').classList.add('in')},back(){clips.hero.first();$('#film').classList.remove('in')}});
 /* 2. three states of the same week, drawn live: one person holds it, they are out, the system holds it */
-if(!calm)setTimeout(()=>{if(!(clips.hero.v.currentTime>0))two.classList.add('in')},1800); // the promise never waits for a slow film
+if(!calm)setTimeout(()=>{if(!(clips.hero.v.currentTime>0)){two.classList.add('in');setTimeout(()=>offer9(ms=>new Promise(r=>setTimeout(r,ms))),340)}},1800); // the promise never waits for a slow film
 const O=$('#one'),oc=O.querySelector('canvas'),ox=oc.getContext('2d'),says=$$('.say>div',O),segs=$$('.seg button',O),on9=$('#on');
 const ASK=['Price for Miller?','Is 1042 paid?','Who’s on Thursday?','Can we rush this?','Where’s the contract?','Which address?','Discount OK?','Crew B is waiting','Quote due today','Refund for Reyes?','Supplier login?','Invoice 88 is wrong','Did anyone call back?','What did we promise?','Which version?','Who approved this?'];
 const oq={st:0,t:0,open:0,here:1,flow:1,cards:[],n:0,next:0,k:0,raf:0,last:0,W:0,H:0,seen:false};
@@ -259,9 +260,9 @@ grip.onkeydown=e=>{const d={ArrowLeft:-.05,ArrowUp:-.05,ArrowRight:.05,ArrowDown
 /* 6. three stories, one after another */
 const discs=$$('#stories .disc');discs.forEach(d=>{const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 400 400');s.innerHTML=ring(198,200,200,57,.075,3.4);s.dataset.ring='';d.append(s);if(d.dataset.a){const p=document.createElement('span');p.className='pp';d.append(p)}});
 async function tell(d,c,k=clips[d.dataset.v]){const s=d.querySelector('svg');d.classList.add('on');lit(s,57);await k.run(c);await c.wait(90)}
-const sh=$('#stories h2'),group=(id,ds)=>scene(id,{async run(c){ds.forEach(d=>lit(d.querySelector('svg'),0));for(const d of ds){clips[d.dataset.v].v.defaultPlaybackRate=clips[d.dataset.v].v.playbackRate=3;await tell(d,c)}},when:ds.length>1?()=>ds[0].getBoundingClientRect().bottom<innerHeight*1.08:null,
+const sh=$('#stories h2'),group=(id,ds)=>scene(id,{async run(c){ds.forEach(d=>lit(d.querySelector('svg'),0));for(const d of ds){clips[d.dataset.v].v.defaultPlaybackRate=clips[d.dataset.v].v.playbackRate=3;await tell(d,c)}},when:()=>calm,
   end(){if(ds[0]===discs[0])sh.classList.add('in');ds.forEach(d=>{d.classList.add('on');clips[d.dataset.v].last();lit(d.querySelector('svg'),57)})},back(){ds.forEach(d=>{d.classList.remove('on');clips[d.dataset.v].first();lit(d.querySelector('svg'),0)})}});
-if(tall())discs.forEach((d,i)=>{d.parentElement.id='story'+i;group('#story'+i,[d])});else group('#stories',discs);
+discs.forEach((d,i)=>{d.parentElement.id='story'+i;group('#story'+i,[d])});
 
 /* 7. ten reviews, then nine thousand: every triangle is one */
 const nc=$('#nine canvas'),nx=nc.getContext('2d'),nf=$('#nine .fig');let F=null;
@@ -276,14 +277,14 @@ function nineEnd(){field();flood(8990);white(10);figure(nf,'9,000+','#EDEDEF',NW
 let NW=0;figure(nf,'9,000+');NW=+nf.getAttribute('viewBox').split(' ')[2];
 const say9=n=>{figure(nf,n.toLocaleString('en-US'),'#EDEDEF',NW);const w=[...n.toLocaleString('en-US')].reduce((s,c)=>s+(c===','?70:NUM[c][1]+18),0);nf.setAttribute('viewBox',`${-(NW-w)/2} -4 ${NW} 306`)};
 let nlit=false;function ninePaint(p){if(!F)return;if(!nlit){nlit=true;white(10)}const c=1-(1-part(p,0,.45))**1.7,f=part(p,.52,1);flood(Math.round(8990*f**1.6));if(p>=1)white(10);c>=1?nf.getAttribute('aria-label')!=='9,000+'&&figure(nf,'9,000+','#EDEDEF',NW):say9(Math.max(10,Math.round(900*c)*10))}
-let told=calm;drive('nine',{rate:.8,el:$('#nine'),raw:rise($('#nine'),.8,.3),when:()=>nf.getBoundingClientRect().top<innerHeight*.97,paint(p){ninePaint(p);if(p>=1&&!told){told=true;$$('#nine .r').filter(AFTER9).forEach(e=>e.classList.add('in'))}}});field();calm?nineEnd():ninePaint(0);
+let told=calm;drive('nine',{rate:.8,el:$('#nine'),raw:rise($('#nine'),.8,.3),when:()=>false,paint(p){ninePaint(p);}});field();calm?nineEnd():ninePaint(0);
 /* 8. two hundred little websites switch on */
 const wc=$('#wall canvas'),wx=wc.getContext('2d'),wi=[0,1].map(k=>{const i=new Image();i.src=ROOT+'site/media/wall'+k+'.jpg';return i});let Wm=null;figure($('#wall .fig'),'200+');
 function wallBase(){const W=wc.clientWidth,Hh=wc.clientHeight,d=Math.min(2,devicePixelRatio||1);wc.width=W*d;wc.height=Hh*d;const t=W<Hh,k=Math.max(W/1600,(t?Hh*.5:Hh)/1000)*d*1.13;Wm={k,x:(W*d-1600*k)*(t?.5:.8),y:t?-60*k:(Hh*d-1000*k)/2,on:0};wx.setTransform(1,0,0,1,0,0);wx.clearRect(0,0,wc.width,wc.height);wx.setTransform(k,0,0,k,Wm.x,Wm.y);if(wi[0].naturalWidth)wx.drawImage(wi[0],0,0,1600,1000)}
 let sq=7;const order=TILES.map((t,i)=>[i,(t[0]+t[2]+t[4])/3+(tall()?(t[1]+t[3]+t[5])*.8:0)+(sq=sq*16807%2147483647)/2147483647*70]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
 function wallTo(n){for(;Wm.on<n;Wm.on++){const t=TILES[order[Wm.on]];wx.save();wx.beginPath();for(let i=0;i<t.length;i+=2)wx.lineTo(t[i],t[i+1]);wx.closePath();wx.clip();wx.drawImage(wi[1],0,0,1600,1000);wx.restore()}}
 const wallReady=Promise.all(wi.map(i=>i.decode().catch(()=>{})));
-const wallPaint=p=>{if(Wm)wallTo(Math.round(200*p))};$('#wall').addEventListener('pointermove',e=>{const b=$('#wall').getBoundingClientRect(),s=$('#wall').style;s.setProperty('--mx',e.clientX-b.left+'px');s.setProperty('--my',e.clientY-b.top+'px')});drive('wall',{rate:1,el:$('#wall'),raw:rise($('#wall'),.85,.3),when:()=>$('#wall').getBoundingClientRect().top<innerHeight*.8,paint:wallPaint});wallReady.then(()=>{wallBase();wallPaint(calm?1:drives.wall.at)});
+const wallPaint=p=>{if(Wm)wallTo(Math.round(200*p))};$('#wall').addEventListener('pointermove',e=>{const b=$('#wall').getBoundingClientRect(),s=$('#wall').style;s.setProperty('--mx',e.clientX-b.left+'px');s.setProperty('--my',e.clientY-b.top+'px')});drive('wall',{rate:1,el:$('#wall'),raw:rise($('#wall'),.85,.3),when:()=>false,paint:wallPaint});wallReady.then(()=>{wallBase();wallPaint(calm?1:drives.wall.at)});
 /* 9. the sum fills in, left to right, then the total lights */
 const val={h:10,r:65,p:4},max={h:57,r:285,p:57},inc={h:1,r:5,p:1},lab={h:'hours a week',r:'an hour',p:'people'},dials={};
 $$('.dial').forEach(e=>{const k=e.dataset.k;e.tabIndex=0;e.setAttribute('role','slider');e.setAttribute('aria-label',{h:'Hours a week',r:'Dollars an hour',p:'People'}[k]);e.setAttribute('aria-valuemin',inc[k]);e.setAttribute('aria-valuemax',max[k]);e.innerHTML=`<svg viewBox="0 0 220 220">${ring(106,110,110,0,.2,5)}<circle r="13" fill="#EDEDEF"/><text x="110" y="126"></text></svg>${lab[k]}`;dials[k]=e;
@@ -296,14 +297,14 @@ const money=n=>'$'+Math.round(n).toLocaleString('en-US');let MW=0;$('#money').se
 /* layout: the total stays centered whatever its length */
 function total(f=1){const m=Math.round(val.h*val.r*val.p*4.33),g=$('#money');figure(g,money(m*f),'#FFB07F');{const w=+g.getAttribute('viewBox').split(' ')[2],W=Math.max(MW,w);g.setAttribute('viewBox',`${-(W-w)/2} -4 ${W} 306`)}$('#year').textContent=f<1?' ':money(m*12)+' a year';if(f===1)$('#roi').href=`https://roi.why57.com/?hours_lost=${val.h}&hourly_cost=${val.r}&people=${val.p}&recommended_path=${m<3000?'tighten_the_current_stack':m<12000?'hybrid_build':'custom_software'}`}
 let dialed=false;
-const costPaint=p=>{if(dialed)return;['h','r','p'].forEach((k,i)=>dial(k,val[k]*ease(part(p,i*.2,i*.2+.2))));total(out(part(p,.62,1)));$('#money').style.opacity=.22+.78*part(p,.61,.68);$('#cost .acts .b').classList.toggle('fed',p>=1&&!calm)};drive('cost',{rate:.85,el:$('#cost'),raw:rise($('#cost .sum'),.85,.35),when:()=>$('#cost .sum').getBoundingClientRect().top<innerHeight*.9,paint:costPaint});costPaint(calm?1:0);
+const costPaint=p=>{if(dialed)return;['h','r','p'].forEach((k,i)=>dial(k,val[k]*ease(part(p,i*.2,i*.2+.2))));total(out(part(p,.62,1)));$('#money').style.opacity=part(p,.61,.7);$('#cost .acts .b').classList.toggle('fed',p>=1&&!calm)};drive('cost',{rate:.85,el:$('#cost'),raw:()=>{const s=SQ.find(s=>s.el.id==='cost');return s&&s.i>5?rise($('#cost .sum'),.85,.35)():0},when:()=>false,paint:costPaint});costPaint(calm?1:0);
 /* 10. it shows what talking to 57 looks like */
 const line='Every Friday I copy the same orders into three different places.',say=$('#say'),mic=$('#mic'),bars=[30,58,96,44,130,180,236,150,210,290,190,250,120,170,84,140,60,34];
 mic.innerHTML=ring(250,260,260,0,.17,7)+bars.map((h,i)=>`<rect x="${118+i*16}" width="8" rx="4" y="${240-h*.36}" height="${h*.72}" fill="#EDEDEF"/>`).join('')+'<text x="260" y="410"></text>';
 function write(u){say.placeholder=line.slice(0,Math.round(line.length*u))||' '}
 function talk(u){const s=Math.round(u*11);lit(mic,s);mic.querySelector('text').textContent=s+' words';$$('rect',mic).forEach((r,i)=>r.setAttribute('fill',u>0?'#EDEDEF':'#33333D'))}
 function count(){const n=(say.value.trim().match(/\S+/g)||[]).length;if(!n)return talk(1);lit(mic,Math.min(57,n));mic.querySelector('text').textContent=n+(n===1?' word':' words');$$('rect',mic).forEach((r,i)=>r.setAttribute('fill',i/18<n/57?'#EDEDEF':'#5c5c68'))}
-scene('#turn',{when:()=>say.getBoundingClientRect().bottom<innerHeight*.96,async run(c){if(say.value)return finish(this);talk(0);write(0);await c.wait(80);await c.tween(1000,write);await c.wait(80);await c.tween(600,talk);$('#send').classList.add('lit')},end(){write(1);count();$('#send').classList.add('lit')},back(){talk(0);write(0);$('#send').classList.remove('lit')}});
+scene('#turn',{when:()=>calm,async run(c){if(say.value)return finish(this);talk(0);write(0);await c.wait(80);await c.tween(1000,write);await c.wait(80);mic.classList.add('in');await c.wait(260);await c.tween(600,talk);$('#send').classList.add('lit')},end(){mic.classList.add('in');write(1);count();$('#send').classList.add('lit')},back(){talk(0);write(0);$('#send').classList.remove('lit')}});
 /* ---------- the voice: one clip at a time, with captions ---------- */
 $$('[data-ring]').forEach(e=>{if(!e.innerHTML)e.innerHTML=ring(e.closest('#film')?180:198,200,200,0,e.closest('.hear')?.16:.2,e.closest('.hear')?8:7)});
 $$('[data-full]').forEach(e=>e.innerHTML=ring(198,200,200,57,.075,3.4));
@@ -365,7 +366,39 @@ addEventListener('pagehide',()=>au.pause());
 scenes.sort((a,b)=>a.el.compareDocumentPosition(b.el)&4?-1:1);
 for(const s of scenes)if(!calm&&s.id!=='#top')s.back?.();
 function size(){frame();if(!!HOME){field();nlit=false;calm?nineEnd():ninePaint(drives.nine.at);if(wi[0].naturalWidth){wallBase();wallPaint(calm?1:drives.wall.at)}for(const k of['same','one'])drives[k].shown=-1;if(calm||mine)slash(calm?rest():cut);pull();dwake()}}
-$$('#how ol li').forEach((li,i)=>{calm?li.style.setProperty('--f',1):drive('how'+i,{rate:2.6,el:li,raw:rise(li,1,.72),when:()=>li.getBoundingClientRect().bottom<innerHeight*.98,paint:p=>li.style.setProperty('--f',p.toFixed(4))})});let rz,lw=0;addEventListener('resize',()=>{if(innerWidth===lw)return frame();lw=innerWidth;clearTimeout(rz);rz=setTimeout(size,120)});lw=innerWidth;size();look();const spy=new IntersectionObserver(L=>L.forEach(x=>{const a=$(`header nav a[href='#${x.target.id}']`);x.isIntersecting?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}),{root:document,rootMargin:'-45% 0px -54% 0px'});['stories','cost','how','people'].forEach(i=>spy.observe($('#'+i)));
+$$('#how ol li').forEach((li,i)=>{calm?li.style.setProperty('--f',1):drive('how'+i,{rate:2.6,el:li,raw:rise(li,1,.72),when:()=>false,paint:p=>li.style.setProperty('--f',p.toFixed(4))})});/* pieces: each section brings its pieces in one after another, in the order they should be noticed.
+   One turn for the whole page. A section's first piece comes as soon as it is in view; the quicker the scroll, the shorter the steps.
+   When the next section holds the middle of the screen, what is left of the one above is simply shown. */
+const SQ=[];let qc=null,qr=0,qt=0;
+const qnext=()=>{if(!qr)qr=requestAnimationFrame(qgo)},qkick=()=>{if(!qr&&SQ.some(s=>s.i<s.b.length)){qt=performance.now();qnext()}};
+const staged=(sel,list)=>{const el=$(sel),b=list.map(([q,ms,o])=>({e:q?$$(q,el):[],ms,...o}));SQ.push({el,i:0,b});b.forEach(x=>x.e.forEach(e=>{e.classList.remove('in');e.classList.add('q9')}))};
+const qshow=(b,d)=>b.e.forEach(x=>{x.style.setProperty('--q',d+'ms');x.classList.add('in');setTimeout(()=>{x.classList.remove('q9');x.style.removeProperty('--q')},d*1.25+60)});
+function qflush(s){if(qc&&qc.s===s){qc.b.end?.();qc=null}while(s.i<s.b.length){const b=s.b[s.i++];qshow(b,240);b.end?.()}}
+const qin=b=>!b.e[0]||b.e[0].getBoundingClientRect().top<innerHeight*.95;
+function qgo(t){qr=0;const dt=Math.min(60,Math.max(0,t-qt));qt=t;const v=t-st9<150?sv9:0,k=quiet()?.2:Math.max(.2,1-Math.max(0,v-.4)/1.4);
+  let L=-1;SQ.forEach((s,i)=>{if(lead(s.el))L=i});SQ.forEach((s,i)=>{if((s.i<s.b.length||qc&&qc.s===s)&&(i<L||s.el.getBoundingClientRect().bottom<innerHeight*.15))qflush(s)});
+  if(now&&now.id==='#top'&&scrollY<innerHeight*.3)return qnext();
+  const P=SQ.filter(s=>s.i<s.b.length&&qin(s.b[s.i])),fresh=P.find(s=>!s.i&&(P.length<2||s.b[0].e[0].getBoundingClientRect().top<innerHeight*.78));
+  if(qc){qc.t+=dt/k;if(qc.t<qc.b.ms||qc.b.until&&!qc.b.until()&&k>.55&&!fresh)return qnext();qc=null}
+  const s=fresh||P[0];if(s){const b=s.b[s.i++];qshow(b,Math.round(520*Math.max(.4,k)));if(quiet())b.end?.();else b.go?.();qc={s,b,t:0};qnext()}}
+if(!calm){const D=(k,to)=>({go(){drives[k].go=true;dwake()},end(){if(drives[k].at<1&&!drives[k].off)endDrive(drives[k])},until:()=>drives[k].at>=to||drives[k].off}),
+  S=id=>{const s=scenes.find(x=>x.id===id);return{go(){if(s.state==='new')play(s)},end(){if(s.state!=='done')finish(s)},until:()=>s.state==='done'}};
+  staged('.who',[1,2,3,4].map(i=>[`a:nth-child(${i})`,240]));
+  /* the question, the three dials left to right, the number, what to do about it */
+  staged('#cost',[['h2',400],['.sub',360],['.dial[data-k=h]',240,{...D('cost',0),until:null}],['.sum>span:nth-of-type(1),.dial[data-k=r]',240],['.sum>span:nth-of-type(2),.dial[data-k=p]',240],['',200,{until:()=>drives.cost.at>=1||drives.cost.off}],['.total p',320],['.acts .b',300],['#roi',240]]);
+  /* one story at a time: its picture, then what it says */
+  staged('#stories',[['h2',400],...[0,1,2].flatMap(i=>[[`#story${i} .disc`,300,S('#story'+i)],[`#story${i} .r`,340]])]);
+  /* ten, then nine thousand, then whose they are, how, and who says so */
+  staged('#nine',[['.start,.fig',420],['',0,D('nine',.8)],['h2',360],['.sub',340],['blockquote',400],['.hear',280],['.acts .more',240]]);
+  staged('#wall',[['.fig',260],['h2',360],['',0,D('wall',.85)],['.sub',340],['.hear',280],['.acts .more',240]]);
+  staged('#people',[['h2',400],...[1,2].flatMap(i=>[[`article:nth-of-type(${i}) .ph`,300],[`article:nth-of-type(${i})>div:last-child`,380]])]);
+  staged('#shorts',[['h2',380],['h2+.sub',320],['.sh-row li:nth-child(1)',420],...[2,3,4].map(i=>[`.sh-row li:nth-child(${i})`,200])]);
+  staged('#how',[['h2',400],...[0,1,2].map(i=>[`ol li:nth-child(${i+1})`,460,{...D('how'+i,1),until:null}]),['.fit>div:nth-child(1)>:not(button)',400],['.fit>div:nth-child(2)',360],['.fit .b',260]]);
+  staged('#ask',[['h2',380],...[1,2,3,4,5].map(i=>[`details:nth-of-type(${i})`,170])]);
+  staged('#more',[['h2',380],['.dl a:nth-child(1)',300],['.dp',380],...[2,3,4].map(i=>[`.dl a:nth-child(${i})`,200])]);
+  staged('#turn',[['h2',400],['.lead',360],['textarea',200,S('#turn')],['#send',300],['.go .hear',240]]);mic.classList.add('q9');
+  addEventListener('scroll',qkick,{passive:true});addEventListener('resize',qkick);addEventListener('focusin',e=>{const s=SQ.find(s=>s.el.contains(e.target));if(s)qflush(s)});qkick()}
+let rz,lw=0;addEventListener('resize',()=>{if(innerWidth===lw)return frame();lw=innerWidth;clearTimeout(rz);rz=setTimeout(size,120)});lw=innerWidth;size();look();const spy=new IntersectionObserver(L=>L.forEach(x=>{const a=$(`header nav a[href='#${x.target.id}']`);x.isIntersecting?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}),{root:document,rootMargin:'-45% 0px -54% 0px'});['stories','cost','how','people'].forEach(i=>spy.observe($('#'+i)));
 /* jumps inside the homepage, and arriving at a part of it from another page */
 const jumpTo=id=>{const t=id&&document.getElementById(id);if(t&&home.contains(t)){gl9++;scrollTo({top:id==='top'?0:t.getBoundingClientRect().top+scrollY,behavior:'instant'})}look();near();dwake()};
 const change=f=>{if(calm||!document.startViewTransition||document.hidden)return f();const t=document.startViewTransition(f);t.finished.catch(()=>{});t.ready.catch(()=>{})};
