@@ -150,7 +150,7 @@ const pick=(root,btns,fn)=>{btns.forEach((b,i)=>b.onclick=()=>{btns.forEach(x=>x
 function page(id){const P=PAGES[id];if(vc)vc.dead=true;vc=ctl();const c=vc,K=kit(id);view.className='pg '+(P.kit?'kit ':'')+id+(P.lite?' paper':'');if(!view.firstElementChild)view.innerHTML=P.html(K);fixLinks(view);try{P.on?.(view,K);$$('.tie',view).forEach(e=>tie(K,e))}catch(e){console.error(e)}
   eyes?.disconnect();if(calm){$$('.r',view).forEach(e=>e.classList.add('in'));$$('.min',view).forEach(m=>{lit(m.querySelector('svg'),+m.dataset.need);m.classList.add('go')});return}
   const aim=location.hash.length>1&&document.getElementById(location.hash.slice(1));if(aim&&view.contains(aim)){const s=aim.closest('section')||aim;$$('.r',view).forEach(e=>{if(s.contains(e)||e.compareDocumentPosition(s)&4){e.style.transition='none';e.classList.add('in')}})}
-  const line=[];let going=false;const run=()=>{if(going||!line.length)return;going=true;line.shift().classList.add('in');setTimeout(()=>{going=false;run()},line.length>3?35:80)};
+  const line=[];let going=false;const run=()=>{if(going||!line.length)return;going=true;line.shift().classList.add('in');setTimeout(()=>{going=false;run()},line.length>5?50:120)};
   eyes=new IntersectionObserver(L=>{L.forEach(x=>{if(x.isIntersecting||x.boundingClientRect.bottom<0){eyes.unobserve(x.target);line.push(x.target)}});run()},{root:document,rootMargin:'0px 0px -6% 0px'});$$('.r:not(.in)',view).forEach(e=>eyes.observe(e));
   // the ring fills to the seconds these lines take, and the lines arrive behind it
   const m=view.querySelector('.min');if(m){const need=+m.dataset.need,svg=m.querySelector('svg'),num=m.querySelector('.mring b');num.textContent=0;K.watch(m,(v,x)=>{if(!v&&x.boundingClientRect.bottom>0||m.classList.contains('go'))return;m.classList.add('go');c.tween(1500,u=>{const k=Math.round(ease(u)*need);lit(svg,k);num.textContent=k}).catch(()=>{})},{threshold:.3})}}
@@ -161,13 +161,16 @@ const leave=()=>{if(!kc)return;const c=kc;kc=null;c.dead=true;for(const f of c.o
 function kit(id){const c=ctl();c.out=[];kc=c;const D=document,off=f=>c.out.push(f),on=(t,e,f,o)=>{t.addEventListener(e,f,o);off(()=>t.removeEventListener(e,f,o))};
   const watch=(el,f,o={})=>{const e=new IntersectionObserver(L=>L.forEach(x=>f(x.isIntersecting,x)),{root:D,...o});e.observe(el);off(()=>e.disconnect());return e};
   // a drawing that runs only while it is on screen. draw(ctx,width,height,seconds,step)
-  const canvas=(el,draw,o={})=>{const g=el.getContext('2d');let W=0,H=0,t=0,last=0,raf=0,vis=false,stop=false;
+  /* attention: it plays for a few seconds, then comes to rest so the words can be read. Scrolling, touching it or a change in what
+     it shows wakes it. A drawing that is mostly off screen holds still for the one that isn't */
+  const canvas=(el,draw,o={})=>{const g=el.getContext('2d');let W=0,H=0,t=0,last=0,raf=0,vis=false,stop=false,left=6,pace=1;
     const paint=dt=>{if(!W)return;const d=Math.min(2,devicePixelRatio||1);g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);draw(g,W,H,t,dt)};
     const size=()=>{const d=Math.min(2,devicePixelRatio||1),w=el.clientWidth,h=el.clientHeight;if(!w||w===W&&h===H)return;W=w;H=h;el.width=Math.round(w*d);el.height=Math.round(h*d);if(calm)t=o.still??2;paint(0)};
-    const go=n=>{raf=0;if(c.dead||stop||!vis||D.hidden)return;const dt=Math.min(.05,(n-last)/1000);last=n;t+=dt;paint(dt);raf=requestAnimationFrame(go)};
+    const go=n=>{raf=0;if(c.dead||stop||!vis||D.hidden)return;const dt=Math.min(.05,(n-last)/1000);last=n;const b=el.getBoundingClientRect(),v=innerHeight,s=Math.min(b.bottom,v)-Math.max(b.top,0),on=s>v*.25||s>b.height*.6;if(busy)left=Math.max(left,1);left-=dt;pace+=((on&&left>0?1:0)-pace)*(1-Math.exp(-dt*(left>0?9:1.8)));if(pace<.01&&left<=0)return;if(pace>.01){t+=dt*pace;paint(dt*pace)}raf=requestAnimationFrame(go)};
+    const stir=n=>{left=Math.max(left,n);wake()};
     const wake=()=>{if(!raf&&!calm&&vis&&!stop&&!c.dead){last=performance.now();raf=requestAnimationFrame(go)}};
-    const r=new ResizeObserver(size);r.observe(el);size();off(()=>{r.disconnect();cancelAnimationFrame(raf)});watch(el,v=>{vis=v;wake()});on(D,'visibilitychange',wake);
-    return{paint:()=>paint(0),stop(){stop=true},start(){stop=false;wake()},get t(){return t},set t(v){t=v;paint(0)}}};
+    const r=new ResizeObserver(size);r.observe(el);size();off(()=>{r.disconnect();cancelAnimationFrame(raf)});watch(el,v=>{vis=v;wake()});on(D,'visibilitychange',wake);on(window,'scroll',()=>stir(2.5),{passive:true});for(const e of['pointermove','pointerdown','input','click','focusin'])on(el.closest('section')||el.parentElement,e,()=>stir(4),{passive:true});
+    return{paint(){paint(0);stir(1.5)},stop(){stop=true},start(){stop=false;stir(4)},get t(){return t},set t(v){t=v;paint(0)}}};
   // scroll plays it: paint(0..1), eased so it never jumps
   const ds=[];let raf=0,last=0;const wake=()=>{if(!raf&&!calm&&!c.dead){last=performance.now();raf=requestAnimationFrame(step)}};
   const step=n=>{raf=0;if(c.dead)return;const dt=Math.min(.05,Math.max(.001,(n-last)/1000));last=n;let more=false;
