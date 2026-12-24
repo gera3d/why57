@@ -75,5 +75,6 @@ on(v,K){csOpen(K);
   if(calm)call(0);else(async()=>{try{await K.wait(1300);if(!held)call(0)}catch{}})()}
  {const box=v.querySelector('.ow-rep'),b=$$('.ow-tog button',box),li=$$('li',box),o=box.querySelector('[role=status]');let mine=false;const set=k=>{b.forEach((e,i)=>e.setAttribute('aria-pressed',i===k));const top=Math.max(...OW_R.map(r=>r[k+1])),rank=[...OW_R].sort((x,y)=>y[k+1]-x[k+1]);li.forEach((e,i)=>{const r=OW_R[i],p=rank.indexOf(r);e.style.setProperty('--y',p);e.style.setProperty('--w',r[k+1]/top);e.classList.toggle('ow-best',p===0);e.querySelector('span').textContent=k?r[2]+(r[2]===1?' good call':' good calls'):r[1]+' clicks'});o.innerHTML=k?'<b>Stop the directory.</b> Put that money behind the estate planning page.':'<b>Keep paying the directory?</b> It’s the busiest thing you have.'};
   set(0);b.forEach((e,i)=>e.onclick=()=>{mine=true;set(i)});let shown=0;K.scroll(box.querySelector('.ow-tab'),p=>{const k=p>=1?1:0;if(!mine&&k!==shown)set(shown=k)},{from:.95,to:tall()?.6:.42,rate:2.4})}
- {const c=v.querySelector('.ow-card'),d=[...$$('dl',c),c.querySelector('strong')];K.scroll(c,p=>d.forEach((e,i)=>e.classList.toggle('ow-in',p>(i+.6)/7)),{from:.92,to:.42,rate:1.1})}}};
+ {const c=v.querySelector('.ow-card'),d=[...$$('dl',c),c.querySelector('strong')];K.scroll(c,p=>d.forEach((e,i)=>e.classList.toggle('ow-in',p>(i+.6)/7)),{from:1,to:.68,rate:2.6})}}};
 })());
+/* timing on pages */

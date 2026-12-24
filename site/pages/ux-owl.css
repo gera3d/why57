@@ -100,7 +100,7 @@
 #view.ux-owl .ow-card>p{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--k);padding-bottom:14px}
 #view.ux-owl .ow-card>p b{font-size:28px;letter-spacing:-.04em}
 #view.ux-owl .ow-card small{color:#55555F;font-size:15px}
-#view.ux-owl .ow-card dl{margin:0;padding:15px 0;border-bottom:1px dashed #A9A9B2;display:grid;grid-template-columns:6.4em 1fr;gap:12px;clip-path:inset(0 100% 0 0);transition:clip-path .5s cubic-bezier(.4,.1,.3,1)}
+#view.ux-owl .ow-card dl{margin:0;padding:15px 0;border-bottom:1px dashed #A9A9B2;display:grid;grid-template-columns:6.4em 1fr;gap:12px;clip-path:inset(0 100% 0 0);transition:clip-path .28s cubic-bezier(.4,.1,.3,1)}
 #view.ux-owl .ow-card dt{color:#55555F}
 #view.ux-owl .ow-card dd{margin:0;font-weight:650;letter-spacing:-.01em}
 #view.ux-owl .ow-card .ow-in{clip-path:inset(0)}
@@ -128,4 +128,4 @@
 #view.ux-owl .ow-tog button{flex:1;padding:0 8px}
 #view.ux-owl .ow-l h2{margin-bottom:28px}
 }
-
+/* timing on pages */

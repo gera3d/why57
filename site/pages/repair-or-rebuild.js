@@ -62,7 +62,7 @@ on(v,K){const q=s=>v.querySelector(s),$$=K.$$,H=q('.rr-house'),parts=$$('[data-p
  $$('.rr-mini [data-m]',v).forEach(e=>e.classList.add(['rr-yes','rr-part','rr-no'][e.dataset.m]));const fh=q('.rr-fin'),fp=[2,3,1,6,5,4].map(i=>fh.querySelector(`[data-p="${i}"]`));K.scroll(q('.sl-end'),p=>{fp.forEach((e,i)=>e.classList.toggle('rr-yes',p>=(i+1)/7));fh.classList.toggle('rr-keep',p>.95)},{from:.7,to:.1});
  // under the screen
  const cb=$$('.rr-ice button',v),on=Array(6).fill(0),want=Array(6).fill(0);let s=null;
- s=K.canvas(q('.rr-ice canvas'),(g,w,h,t,dt)=>{let mv=false;for(let i=0;i<6;i++){const d=want[i]-on[i];on[i]=K.calm?want[i]:on[i]+Math.sign(d)*Math.min(Math.abs(d),dt*1.15);if(d)mv=true}
+ s=K.canvas(q('.rr-ice canvas'),(g,w,h,t,dt)=>{let mv=false;for(let i=0;i<6;i++){const d=want[i]-on[i];on[i]=K.calm?want[i]:on[i]+Math.sign(d)*Math.min(Math.abs(d),dt*4.5);if(d)mv=true}
   const m=w<520,cx=w/2,wl=h*.27,sw=Math.min(m?64:92,h*.13),sh=sw*1.5,sy=wl-sh-(m?8:14),fs=m?13:15;
   // the screen everyone sees
   g.fillStyle='#F4F4F6';g.beginPath();g.roundRect(cx-sw/2,sy,sw,sh,sw*.13);g.fill();g.fillStyle='#E04C28';g.beginPath();g.roundRect(cx-sw*.38,sy+sw*.13,sw*.76,sw*.5,5);g.fill();g.fillStyle='#C9C9D0';for(const y of[.76,.92])g.fillRect(cx-sw*.38,sy+sw*y,sw*(y<.8?.5:.7),sw*.07);g.fillStyle='#07070D';g.beginPath();g.roundRect(cx-sw*.38,sy+sw*1.14,sw*.76,sw*.2,4);g.fill();
@@ -72,5 +72,6 @@ on(v,K){const q=s=>v.querySelector(s),$$=K.$$,H=q('.rr-house'),parts=$$('[data-p
   g.globalCompositeOperation='source-over';if(!m)for(let i=0;i<6;i++)COST[i].slice(2).forEach((s,k)=>tag(g,s,w*.06+w*.88*(i+.5)/6,wl+h*(.2+.15*k)+(i%2)*h*.07,{a:Math.min(1,Math.max(0,on[i]*4-1.6-k*.7)),fs:13,plain:true}));
   if(!mv&&dt&&!K.calm)s?.stop()});
  let free=true;const set=(i,x)=>{want[i]=x;cb[i].setAttribute('aria-pressed',!!x);s.start();if(K.calm)s.paint()};cb.forEach((b,i)=>b.onclick=()=>{free=false;set(i,want[i]?0:1)});const all=()=>cb.forEach((b,i)=>set(i,1));
- K.scene(q('.rr-ice'),async c=>{for(let i=0;i<6;i++){if(!free)return;set(i,1);await c.wait(650)}},all)}}
+ K.scene(q('.rr-ice'),async c=>{for(let i=0;i<6;i++){if(!free)return;set(i,1);await c.wait(90)}},all,{at:.12})}}
 })());
+/* timing on pages */
