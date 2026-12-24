@@ -56,10 +56,12 @@ let gl9=0;function glide(y,ms=850){if(calm)return scrollTo({top:y,behavior:'inst
 for(const e of['wheel','touchstart','keydown'])addEventListener(e,()=>gl9++,{passive:true});
 /* ---------- the drawn clips ---------- */
 const clips={};
-function clip(box,n){const v=document.createElement('video'),i=new Image();v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.tabIndex=-1;v.setAttribute('aria-hidden','true');i.alt='';i.src=DIR+n+'.jpg';if(!calm)i.style.visibility='hidden';
+/* sharp screens get the opening film at double size, unless the connection is slow */
+const HI=!PH&&matchMedia('(min-resolution:1.5dppx),(min-width:2100px)').matches,NET=navigator.connection,SLOW=!!NET&&(NET.saveData||NET.effectiveType!=='4g'||NET.downlink<1.2),pick=(n,film)=>n==='hero'&&HI&&!(film&&SLOW)?'hero-2x':n;
+function clip(box,n){const v=document.createElement('video'),i=new Image();v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.tabIndex=-1;v.setAttribute('aria-hidden','true');i.alt='';i.src=DIR+pick(n,0)+'.jpg';if(!calm)i.style.visibility='hidden';
   box.prepend(i);if(!calm)box.append(v);
   const c={box,v,i,ready:null,last(){i.style.visibility='';v.style.visibility='hidden'},first(){try{v.pause();v.currentTime=0}catch{}v.style.visibility='';i.style.visibility='hidden'},
-    load(){return c.ready??=fetch(DIR+n+'.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise((ok,no)=>{v.oncanplaythrough=v.onloadeddata=()=>ok(true);v.onerror=no;v.src=URL.createObjectURL(b);v.load();setTimeout(()=>ok(true),1200)})).catch(()=>false)},
+    load(){return c.ready??=fetch(DIR+pick(n,1)+'.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise((ok,no)=>{v.oncanplaythrough=v.onloadeddata=()=>ok(true);v.onerror=no;v.src=URL.createObjectURL(b);v.load();setTimeout(()=>ok(true),1200)})).catch(()=>false)},
     async run(k,cues=[]){const got=await Promise.race([c.load(),k.wait(6000).then(()=>false)]);k.ok();if(!got){c.last();for(const q of cues)q[1]();return}
       c.first();try{await v.play()}catch{c.last();for(const q of cues)q[1]();return}
       cues=[...cues];let t0=performance.now(),p=-1;await new Promise((ok,no)=>{(function go(){if(k.dead){v.pause();return no(new Stop)}while(cues[0]&&v.currentTime>=cues[0][0])cues.shift()[1]();if(v.currentTime!==p){p=v.currentTime;t0=performance.now()}if(v.ended||performance.now()-t0>2500){cues.forEach(q=>q[1]());return ok()}requestAnimationFrame(go)})()})}};return c}
@@ -72,7 +74,7 @@ function frame(){for(const b of $$('.stage[data-pos]')){if(PH&&/slit1|pieces1/.t
 
 /* 1. mess falls in, the ring lights, one clean line comes out */
 const H=$('#top'),one=H.querySelector('.one'),two=H.querySelector('.two'),foot=H.querySelector('.foot');
-scene('#top',{async run(c){one.classList.add('in');await c.wait(260);foot.classList.add('in');await Promise.race([clips.hero.load(),c.wait(5000)]);c.ok();clips.hero.v.defaultPlaybackRate=clips.hero.v.playbackRate=1.45;await clips.hero.run(c,[[3.4,()=>two.classList.add('in')]]);$('#film').classList.add('in')},end(){clips.hero.last();$('#film').classList.add('in')},back(){clips.hero.first();$('#film').classList.remove('in')}});
+scene('#top',{async run(c){one.classList.add('in');await c.wait(260);foot.classList.add('in');await Promise.race([clips.hero.load(),c.wait(5000)]);c.ok();clips.hero.v.defaultPlaybackRate=clips.hero.v.playbackRate=1.45;await clips.hero.run(c,[[3.4,()=>two.classList.add('in')]]);await clips.hero.i.decode().then(()=>{c.ok();clips.hero.last()},()=>{});c.ok();$('#film').classList.add('in')},end(){clips.hero.last();$('#film').classList.add('in')},back(){clips.hero.first();$('#film').classList.remove('in')}});
 /* 2. three states of the same week, drawn live: one person holds it, they are out, the system holds it */
 const O=$('#one'),oc=O.querySelector('canvas'),ox=oc.getContext('2d'),says=$$('.say>div',O),segs=$$('.seg button',O),on9=$('#on');
 const ASK=['Price for Miller?','Is 1042 paid?','Who’s on Thursday?','Can we rush this?','Where’s the contract?','Which address?','Discount OK?','Crew B is waiting','Quote due today','Refund for Reyes?','Supplier login?','Invoice 88 is wrong','Did anyone call back?','What did we promise?','Which version?','Who approved this?'];
