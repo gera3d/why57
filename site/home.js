@@ -391,7 +391,7 @@ if(!calm){const D=(k,to)=>({go(){drives[k].go=true;dwake()},end(){if(drives[k].a
   /* ten, then nine thousand, then whose they are, how, and who says so */
   staged('#nine',[['.start,.fig',420],['',0,D('nine',.8)],['h2',360],['.sub',340],['blockquote',400],['.hear',280],['.acts .more',240]]);
   staged('#wall',[['.fig',260],['h2',360],['',0,D('wall',.85)],['.sub',340],['.hear',280],['.acts .more',240]]);
-  staged('#people',[['h2',400],...[1,2].flatMap(i=>[[`article:nth-of-type(${i}) .ph`,300],[`article:nth-of-type(${i})>div:last-child`,380]])]);
+  staged('#people',[['h2',400],...[1,2].flatMap(i=>[[`article:nth-of-type(${i}) .ph`,300],[`article:nth-of-type(${i})>div:last-child>*`,380]])]);
   staged('#shorts',[['h2',380],['h2+.sub',320],['.sh-row li:nth-child(1)',420],...[2,3,4].map(i=>[`.sh-row li:nth-child(${i})`,200])]);
   staged('#how',[['h2',400],...[0,1,2].map(i=>[`ol li:nth-child(${i+1})`,460,{...D('how'+i,1),until:null}]),['.fit>div:nth-child(1)>:not(button)',400],['.fit>div:nth-child(2)',360],['.fit .b',260]]);
   staged('#ask',[['h2',380],...[1,2,3,4,5].map(i=>[`details:nth-of-type(${i})`,170])]);
