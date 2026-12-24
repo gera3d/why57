@@ -534,3 +534,12 @@ html:has(>body[data-page=home]){scroll-padding-top:0}
 .js #home .r,.js #view .r{opacity:1;transform:none;transition:none}
 .js #home :is(.two,#nine .sub,#nine blockquote,#nine .acts){transition:opacity .5s}
 .js #home :is(.two,#nine .sub,#nine blockquote,#nine .acts):not(.in){opacity:0}
+/* layout: on very wide screens every section keeps the same centered content width */
+:root{--x:max(clamp(20px,5vw,84px),calc((100vw - 1760px)/2))}
+/* layout: the cost section is centered, top to bottom */
+#cost{align-items:center;text-align:center}#cost .sub{max-width:44em;text-wrap:balance}
+#cost .sum{width:100%;max-width:1040px}#cost .sum{--d:clamp(88px,min(17vw,23vh),260px);align-items:flex-start;margin-bottom:clamp(24px,4.2vh,48px)}#cost{padding-block:clamp(64px,9vh,110px)}#cost .dial{width:var(--d)}#cost .sum>span{height:var(--d);display:grid;place-items:center;line-height:1}
+#cost .total{flex-direction:column;align-items:center;gap:clamp(8px,1.8vh,18px);width:100%}#cost .total .fig{width:min(100%,74vh,680px);margin:0 auto}
+#cost .total>div{flex:none}#cost .total p{margin-bottom:clamp(12px,2vh,20px)}#cost .acts{justify-content:center}
+#stories h2{text-align:center}#tools .sub{text-wrap:balance}
+@media(min-width:1930px){#view .cs-w{padding-right:0!important;max-width:calc(var(--x) + 1010px)!important}#view.ux-owl .cs-w{max-width:calc(var(--x) + 692px)!important}.who::after{display:none}#wall::before{background:linear-gradient(75deg,#07070df7 34%,#07070dd0 48%,#07070d00 70%)}}
