@@ -529,8 +529,6 @@ html:has(>body[data-page=home]){scroll-padding-top:0}
 @media(prefers-reduced-motion:no-preference){#cost .b.fed{animation:fed .9s cubic-bezier(.2,.7,.2,1) both}}
 /* turns: the words hold still, so the only thing moving is the picture */
 .js #home section:not(.holdr>section) .r,.js #view .r{opacity:1;transform:none;transition:none}
-.js #home :is(.two,#nine .sub,#nine blockquote,#nine .acts){transition:opacity .5s}
-.js #home :is(.two,#nine .sub,#nine blockquote,#nine .acts):not(.in){opacity:0}
 /* layout: on very wide screens every section keeps the same centered content width */
 :root{--x:max(clamp(20px,5vw,84px),calc((100vw - 1760px)/2))}
 /* layout: Tuesday fills the window, so it keeps its own margins: with wider ones the cards cover the headline */
@@ -542,3 +540,9 @@ html:has(>body[data-page=home]){scroll-padding-top:0}
 #cost .total>div{flex:none}#cost .total p{margin-bottom:clamp(12px,2vh,20px)}#cost .acts{justify-content:center}
 #stories h2{text-align:center}
 @media(min-width:1930px){#view .cs-w{padding-right:0!important;max-width:calc(var(--x) + 1010px)!important}#view.ux-owl .cs-w{max-width:calc(var(--x) + 692px)!important}.who::after{display:none}#wall::before{background:linear-gradient(75deg,#07070df7 34%,#07070dd0 48%,#07070d00 70%)}}
+/* timing: hero. On wide windows the two lines are one headline, with the offer right under it, centered on the ring. The label sits by the button */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+#top{display:flex;flex-direction:column;justify-content:center;gap:clamp(22px,4vh,46px);padding:clamp(70px,9vh,100px) var(--x) clamp(18px,3vh,36px)}
+#top h1{position:relative;inset:auto;z-index:2;display:grid;gap:.2em;font-size:clamp(44px,min(6.7vw,10.6svh),136px)}#top h1 span{position:static}
+#top .foot{position:relative;left:auto;right:auto;bottom:auto;z-index:2;row-gap:clamp(12px,2vh,20px);max-width:min(46vw,760px);grid-template-columns:auto;justify-content:start}
+#film span{right:auto;left:calc(100% + 24px);text-align:left}}
