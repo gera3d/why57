@@ -29,10 +29,10 @@ const play=()=>{end.hidden=true;v.play()?.catch(()=>label())};
 function load(k){id=k;half=whole=false;shown=-1;end.hidden=true;msg.textContent='';const f=FILMS[k];dlg.setAttribute('aria-label',f.name+', the film');v.poster=`${ROOT}site/films/${k}.jpg`;v.src=src(k);
   const keys=Object.keys(FILMS),n=keys[(keys.indexOf(k)+1)%keys.length];next.textContent='Next: '+FILMS[n].name;next.onclick=()=>load(n);
   const here=location.pathname.replace(/\.html$/,'').endsWith(f.page.replace(/\.html$/,''));read.hidden=here;end.querySelector('h3').textContent=f.ask;read.href=ROOT+f.page;draw();play();track('film_opened',{film_id:k})}
-function open(k,b){from=b;
+function openFilm(k,b){from=b;
   const dock=document.getElementById('dx');if(dock?.offsetParent)dock.click(); // stop Gera's voice clip first
   dlg.showModal();if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(!back)history.pushState({film:1},'');history.scrollRestoration='manual';back=true;load(k)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-film]');if(b){e.preventDefault();open(b.dataset.film,b)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-film]');if(b){e.preventDefault();openFilm(b.dataset.film,b)}});
 v.addEventListener('loadedmetadata',()=>{if(!whole&&!(v.seekable.length&&v.seekable.end(0)>0))fetchAll()});
 v.addEventListener('play',()=>{label();if(!raf)raf=requestAnimationFrame(loop)});v.addEventListener('pause',label);v.addEventListener('seeked',()=>id&&draw());
 let slow=0;v.addEventListener('waiting',()=>{clearTimeout(slow);slow=setTimeout(()=>msg.textContent='Loading',500)});v.addEventListener('playing',()=>{clearTimeout(slow);msg.textContent=''});
