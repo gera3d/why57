@@ -138,15 +138,16 @@
     box.append(toggle);
   }
 
+  // A thin tab on the left edge: the corners belong to the site's own buttons.
   document.addEventListener("DOMContentLoaded", () => {
     const host = el("div");
-    host.style.cssText = "position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647";
+    host.style.cssText = "position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647";
     root = host.attachShadow({ mode: "open" });
     root.innerHTML = `<style>
-      :host{text-align:right;font:14px/1.45 Inter,system-ui,sans-serif;color:#fff}
-      button{font:600 13px/1 Inter,system-ui,sans-serif;color:#07070d;background:#fff;border:0;border-radius:99px;padding:11px 15px;cursor:pointer;box-shadow:0 2px 14px #0008}
+      :host{text-align:left;font:14px/1.45 Inter,system-ui,sans-serif;color:#fff}
+      button{font:600 13px/1 Inter,system-ui,sans-serif;color:#07070d;background:#fff;border:0;border-radius:0 8px 8px 0;padding:12px 3px;writing-mode:vertical-rl;cursor:pointer;box-shadow:0 2px 14px #0008}
       button:focus-visible,a:focus-visible{outline:3px solid #6cf;outline-offset:2px}
-      .panel{text-align:left;box-sizing:border-box;width:min(330px,calc(100vw - 24px));max-height:60vh;overflow:auto;background:#17171f;border:1px solid #fff3;border-radius:14px;padding:16px;margin-bottom:8px;box-shadow:0 8px 40px #000a}
+      .panel{text-align:left;box-sizing:border-box;width:min(330px,calc(100vw - 24px));max-height:60vh;overflow:auto;background:#17171f;border:1px solid #fff3;border-radius:14px;padding:16px;margin:0 0 8px 12px;box-shadow:0 8px 40px #000a}
       p{margin:0 0 10px}h2{font-size:14px;margin:14px 0 6px}ul{list-style:none;margin:0;padding:0}
       li{padding:7px 0;border-top:1px solid #fff2;overflow-wrap:anywhere}small{display:block;color:#bbb}
       b{font-size:12px;background:#fff;color:#07070d;border-radius:4px;padding:1px 6px;margin-right:7px}
