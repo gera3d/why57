@@ -546,6 +546,8 @@ html:has(>body[data-page=home]){scroll-padding-top:0}
 #top h1{position:relative;inset:auto;z-index:2;display:grid;gap:.2em;font-size:clamp(44px,min(6.7vw,10.6svh),136px)}#top h1 span{position:static}
 #top .foot{position:relative;left:auto;right:auto;bottom:auto;z-index:2;row-gap:clamp(12px,2vh,20px);max-width:min(46vw,760px);grid-template-columns:auto;justify-content:start}
 #film span{right:auto;left:calc(100% + 24px);text-align:left}}
+/* without scripts nothing places the play button, and it has nothing to play */
+html:not(.js) #film{display:none}
 /* timing on pages */
 /* pieces: a piece waits unseen, then settles in quietly */
 .js .q9:not(.in){opacity:0!important;transform:translateY(12px)!important}
