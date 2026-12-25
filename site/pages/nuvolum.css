@@ -79,4 +79,10 @@
 #view.nuvolum .nu-w .acts{margin-top:8px}
 #view.nuvolum .nu-w{padding-top:70px}
 }
-
+/* a phone on its side: the first words and the story button fit on the screen, because the button goes away once the picture starts to turn */
+@media(max-height:480px){#view.nuvolum .nu-w{height:100svh;padding-top:68px;padding-bottom:0;align-items:start}
+#view.nuvolum .nu-w h1{max-width:none;font-size:30px}
+#view.nuvolum .nu-w .back{margin-bottom:0}
+#view.nuvolum .nu-w .sub{margin-top:8px;font-size:15px}
+#view.nuvolum .nu-w .acts{margin-top:8px}
+}
