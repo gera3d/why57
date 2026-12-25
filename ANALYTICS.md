@@ -191,7 +191,7 @@ The pages were rebuilt at their existing addresses. `analytics.js`, the measurem
 - Goals keep their names: `prototype_review_cta_clicked`, `calendar_booking_clicked`, `roi_calculator_clicked`, `prototype_review_submitted`, `roi_report_requested`.
 - The homepage hero still sends `cta_location=homepage_hero_prototype`.
 - "Book a call" now opens a short note form first; `calendar_booking_clicked` fires on the calendar link inside it, with `cta_location` of `call_form_<page>`. `call_form_opened` (new) counts the first step, so compare it with earlier booking clicks.
-- `intake_option_selected` and `intake_completed` now come from that form. They never include what the visitor typed. `intake_completed` means a visitor wrote a note before the calendar step. Nothing was sent, so it is not a lead.
+- `intake_option_selected` and `intake_completed` now come from that form. They never include what the visitor typed. `intake_completed` means a visitor wrote a note before the calendar step. It is not a lead. The note reaches 57 only if they also leave an email, and no event records that.
 - `experiment_impression` and `rc_fetch_success` stopped: all six experiments were drafts and every visitor was in the control group. `experiments.js`, `firebase-config.js` and the dashboard are still in the repository.
 - The homepage shorts (`#shorts`) send `short_opened`, `short_half` and `short_finished`, each with `short_id`. The button at the end of a short opens the call form with `cta_location` of `call_form_home_shorts`.
 - Devices that ask for reduced motion see a "Turn them on" message (`site/motion.js`). `motion_turned_on` and `motion_turned_off` count its use.
