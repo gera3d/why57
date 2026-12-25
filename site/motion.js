@@ -15,9 +15,10 @@ addEventListener('DOMContentLoaded',()=>{
   if(on){free();const f=document.querySelector('footer a[href$="privacy.html"]');if(!f)return;
     const b=document.createElement('button');b.type='button';b.className='mo-off';b.textContent='Turn motion off';b.onclick=()=>choose(false);f.after(b);return}
   try{if(sessionStorage.getItem(KEY)==='hide')return}catch{}
+  const moved=()=>dispatchEvent(new Event('resize')); // the homepage lines its picture up again
   const p=document.createElement('div');p.id='motion';p.setAttribute('role','region');p.setAttribute('aria-label','Motion');
   p.innerHTML='<p>This device has animations off.</p><button type="button" class="mo-on">Turn them on</button><button type="button" class="mo-x" aria-label="Hide this message">×</button>';
   p.querySelector('.mo-on').onclick=()=>choose(true);
-  p.querySelector('.mo-x').onclick=()=>{try{sessionStorage.setItem(KEY,'hide')}catch{}p.remove()};
-  document.body.append(p)});
+  p.querySelector('.mo-x').onclick=()=>{try{sessionStorage.setItem(KEY,'hide')}catch{}p.remove();moved()};
+  document.body.append(p);moved()});
 })();
