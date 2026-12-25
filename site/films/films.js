@@ -23,7 +23,7 @@ function draw(){const d=v.duration||FILMS[id].secs,u=Math.min(1,v.currentTime/d)
   if(!half&&u>.5){half=true;track('film_half',{film_id:id})}}
 function loop(){raf=0;if(!dlg.open)return;draw();if(!v.paused)raf=requestAnimationFrame(loop)}
 /* a host that can't send part of a file can't skip either, so fetch it all and play that */
-async function fetchAll(){if(whole)return;whole=true;const me=id;msg.textContent='Loading';try{const r=await fetch(src(me));if(!r.ok)throw 0;const b=await r.blob();if(me!==id||!dlg.open)return;v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));msg.textContent='';play()}catch{if(me===id)msg.textContent='The film didn’t load. Close it and try again.'}}
+async function fetchAll(){if(whole)return;whole=true;const me=id;msg.textContent='Loading';try{const r=await fetch(src(me));if(!r.ok)throw 0;const b=await r.blob();if(me!==id||!dlg.open)return;v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));msg.textContent='';play()}catch{if(me===id&&dlg.open){clearTimeout(slow);msg.textContent='The film didn’t load. Close it and try again.'}}}
 const src=k=>`${ROOT}site/films/${k}.mp4?v=${FILMS[k].v}`;
 const play=()=>{end.hidden=true;v.play()?.catch(()=>label())};
 function load(k){id=k;half=whole=false;shown=-1;end.hidden=true;msg.textContent='';const f=FILMS[k];dlg.setAttribute('aria-label',f.name+', the film');v.poster=`${ROOT}site/films/${k}.jpg`;v.src=src(k);
@@ -31,7 +31,7 @@ function load(k){id=k;half=whole=false;shown=-1;end.hidden=true;msg.textContent=
   const here=location.pathname.replace(/\.html$/,'').endsWith(f.page.replace(/\.html$/,''));read.hidden=here;end.querySelector('h3').textContent=f.ask;read.href=ROOT+f.page;draw();play();track('film_opened',{film_id:k})}
 function open(k,b){from=b;
   const dock=document.getElementById('dx');if(dock?.offsetParent)dock.click(); // stop Gera's voice clip first
-  dlg.showModal();if(location.hash)history.replaceState(null,'',location.pathname+location.search);history.scrollRestoration='manual';history.pushState({film:1},'');back=true;load(k)}
+  dlg.showModal();if(location.hash)history.replaceState(null,'',location.pathname+location.search);history.pushState({film:1},'');history.scrollRestoration='manual';back=true;load(k)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-film]');if(b){e.preventDefault();open(b.dataset.film,b)}});
 v.addEventListener('loadedmetadata',()=>{if(!whole&&!(v.seekable.length&&v.seekable.end(0)>0))fetchAll()});
 v.addEventListener('play',()=>{label();if(!raf)raf=requestAnimationFrame(loop)});v.addEventListener('pause',label);v.addEventListener('seeked',()=>id&&draw());
