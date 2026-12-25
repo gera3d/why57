@@ -347,3 +347,25 @@ test("the ROI context worker stores clicks as events and completed outcomes as l
   assert.match(await storedKeyFor("calendar_booking_clicked"), /^event:/);
   assert.match(await storedKeyFor("roi_report_requested"), /^lead:/);
 });
+
+test("each page loads at most one script that can send a lead result", () => {
+  const results = /(?:track|trackEvent|gtag)\((?:["']event["'],\s*)?["'](?:prototype_review_submitted|roi_report_requested|cookbook_signup_submitted|lead_submitted)["']/;
+  const pages = fs.readdirSync(repositoryRoot).filter((file) => file.endsWith(".html") && file !== "dashboard.html");
+  const senders = {};
+
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(repositoryRoot, page), "utf8");
+    const loaded = [...html.matchAll(/<script[^>]+src="([^"?]+)/g)]
+      .map((match) => match[1].replace(/^\//, ""))
+      .filter((source) => !/^https?:/.test(source) && fs.existsSync(path.join(repositoryRoot, source)))
+      .filter((source) => results.test(fs.readFileSync(path.join(repositoryRoot, source), "utf8")));
+    if (loaded.length) senders[page] = loaded;
+  }
+
+  assert.deepEqual(senders, {
+    "ai-app-prototype-to-production.html": ["site/review-form.js"],
+    "ai-execution-cookbook.html": ["site/signup-form.js"],
+    "prototype-review-thank-you.html": ["site/review-receipt.js"],
+    "put-your-actual-voice-back-into-ai.html": ["site/signup-form.js"]
+  });
+});

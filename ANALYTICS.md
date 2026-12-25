@@ -42,14 +42,21 @@ An event ending in `_submitted`, `_requested`, or `_completed` must represent a 
 
 | Event | Fire only when | GA4 key event | Current status |
 | --- | --- | --- | --- |
-| `prototype_review_submitted` | The production intake has accepted the request and the configured delivery path has succeeded | Yes, only after delivery validation | Implemented locally; not live or operationally verified. Production destination, follow-up owner, backup, and response target are still required |
-| `prototype_review_cta_clicked` | A visitor clicks an explicitly marked CTA leading to the prototype-review page or form | No | Implemented locally with `conversion_stage=intent`; use as the primary CTA numerator only after one DebugView validation |
+| `prototype_review_submitted` | The production intake has accepted the request and the configured delivery path has succeeded | Yes, since July 16, 2026 | Live. Not yet matched to one delivered request since the December 2026 redesign, so treat its count as unproven |
+| `prototype_review_cta_clicked` | A visitor clicks an explicitly marked CTA leading to the prototype-review page or form | No | Live, with `conversion_stage=intent`. Was wrongly a key event from September 26 to December 24, 2026 |
 | `lead_submitted` | A general lead form or API has accepted the lead | Not yet | No general lead form exists on this site |
-| `roi_report_requested` | The ROI report request has been accepted and delivered | Yes, after validation | Implemented in the ROI calculator; awaiting one labeled production delivery test |
-| `calendar_booking_clicked` | A visitor clicks a Google Calendar booking link | No | Implemented automatically as a micro-conversion |
+| `roi_report_requested` | The ROI report request has been accepted and delivered | Yes, since July 16, 2026 | Live in the ROI calculator. Not yet matched to one delivered report since the redesign, so treat its count as unproven |
+| `calendar_booking_clicked` | A visitor clicks a Google Calendar booking link | No | Live micro-conversion. Was wrongly a key event from September 26 to December 24, 2026 |
 | `calendar_booking_completed` | The scheduler or a trusted backend confirms an appointment was created | Not yet | Not observable from the current external Google Calendar link |
-| `roi_calculator_clicked` | A visitor clicks from the main site to the calculator | No | Implemented automatically as a micro-conversion |
+| `roi_calculator_clicked` | A visitor clicks from the main site to the calculator | No | Live micro-conversion. Was wrongly a key event from September 26 to December 24, 2026 |
 | `cookbook_signup_submitted` | The signup service has accepted a CookBook or Voice Kit email signup | Yes, since December 23, 2026 | Live on both pages; `page_path` says which |
+
+Where each result is sent from:
+
+- `prototype_review_submitted`: `site/review-form.js`, or `site/review-receipt.js` on the thank-you page when scripting is off. The intake service issues a receipt only after delivery, and each receipt can be claimed once, so one request sends one event.
+- `roi_report_requested`: `calculator.js` in the ROI calculator, with the same receipt.
+- `cookbook_signup_submitted`: `site/signup-form.js` on the CookBook and Voice Kit pages, after the service confirms the signup is stored and delivered. It has no receipt.
+- `prototype-funnel.js` and `cookbook-signup.js` hold older copies. No page loads them.
 
 Required context for CTA-driven events:
 
@@ -79,6 +86,13 @@ Do not fire the same event once on submit and again on a thank-you page. Pick on
 
 The repository can install the tag, but the following settings require Editor access to the GA4 property.
 
+Read on December 24, 2026:
+
+- Linked domains are set to `why57.com` and `roi.why57.com`.
+- The Internal Traffic filter is **Active**, last changed September 26, 2026. Matching visits are dropped for good.
+- Search Console is linked through the `why57.com` domain property, which covers both sites.
+- Event and user data retention are 14 months.
+
 ### Cross-domain measurement
 
 1. Open **Admin > Data collection and modification > Data streams**.
@@ -91,14 +105,15 @@ The code-level linker is intentional for this static site, but the GA4 Admin set
 
 ### Key events
 
-After each implemented completion event has appeared exactly once in Realtime or DebugView and has a matching delivery-system record:
+State on December 24, 2026: the three result events and Google's default `purchase` are key events. The three click events were unmarked that day and are still recorded. Older reports may show clicks as key events for September 26 to December 24.
 
-1. Open **Admin > Data display > Events**.
-2. Mark `prototype_review_submitted` and `roi_report_requested` as key events only after each event has exactly one matching production delivery record and an assigned follow-up owner.
+To check or change them:
+
+1. Open **Admin > Data display > Key events**.
+2. Leave `prototype_review_submitted`, `roi_report_requested` and `cookbook_signup_submitted` on. Report each count as unproven until one labeled test matches one event and one delivered message.
 3. Leave `lead_submitted` and `calendar_booking_completed` unmarked until those outcomes are implemented and validated.
-4. Leave `prototype_review_cta_clicked`, `calendar_booking_clicked`, and `roi_calculator_clicked` unmarked; report them as intent or micro-conversion funnel steps.
-5. Confirm no real flow still uses `generate_lead`, then unmark it so legacy configuration does not imply current lead coverage.
-6. Check for older click-based events such as `main_site_booking_clicked` before removing or archiving downstream reports that use them.
+4. Keep `prototype_review_cta_clicked`, `calendar_booking_clicked`, and `roi_calculator_clicked` unmarked; report them as intent or micro-conversion funnel steps.
+5. Check for older click-based events such as `main_site_booking_clicked` before removing or archiving downstream reports that use them.
 
 ### Internal employee traffic
 
@@ -109,6 +124,12 @@ Employee/developer traffic exclusion is different from cross-domain referral han
 3. In **Admin > Data collection and modification > Data filters**, set the Internal Traffic filter to **Testing** first.
 4. Verify that internal visits carry `traffic_type=internal` and that the test-data filter dimension behaves as expected.
 5. Activate the filter only after verification. Active filters permanently exclude matching future data.
+
+#### Labeled tests
+
+- Send tests from a connection that is not marked internal, in a browser without ad blocking. The active filter or a blocker makes a delivered form look like a missing event.
+- Open the form with `utm_source=gera_test&utm_medium=test`, and leave session source `gera_test` out of lead reports.
+- A passing test is one delivered message and one event. Local tests with a faked service prove the logic only.
 
 Use a separate GA4 test property or DebugView for automated monitoring when a stable source IP is not available.
 
@@ -156,8 +177,6 @@ Use one of these options when credentials and scheduler capabilities are availab
 
 ## Credential-dependent follow-up
 
-- GA4 Editor access for domain configuration, custom dimensions, key events, and the internal-traffic filter.
-- Access to the ROI calculator repository/deployment to mirror `analytics.js` behavior and fire `roi_report_requested` at the real success point.
 - Calendar integration credentials or a scheduler with a verified completion callback.
 - A GA4 Measurement Protocol API secret if booking completion is sent server-side.
 - Real internal IP ranges from the business/VPN owner.
@@ -165,12 +184,18 @@ Use one of these options when credentials and scheduler capabilities are availab
 
 ## Site redesign, December 2026
 
+Release dates (Pacific), for reading reports: the redesign merged late on December 22 (#41, #42), with more releases on December 23 (#43 to #48) and December 24 (#51 to #54).
+
 The pages were rebuilt at their existing addresses. `analytics.js`, the measurement ID, first-touch record, linker, form endpoints and ROI context bridge are unchanged.
 
 - Goals keep their names: `prototype_review_cta_clicked`, `calendar_booking_clicked`, `roi_calculator_clicked`, `prototype_review_submitted`, `roi_report_requested`.
 - The homepage hero still sends `cta_location=homepage_hero_prototype`.
 - "Book a call" now opens a short note form first; `calendar_booking_clicked` fires on the calendar link inside it, with `cta_location` of `call_form_<page>`. `call_form_opened` (new) counts the first step, so compare it with earlier booking clicks.
-- `intake_option_selected` and `intake_completed` now come from that form. They never include what the visitor typed.
+- `intake_option_selected` and `intake_completed` now come from that form. They never include what the visitor typed. `intake_completed` means a visitor wrote a note before the calendar step. Nothing was sent, so it is not a lead.
 - `experiment_impression` and `rc_fetch_success` stopped: all six experiments were drafts and every visitor was in the control group. `experiments.js`, `firebase-config.js` and the dashboard are still in the repository.
 - The homepage shorts (`#shorts`) send `short_opened`, `short_half` and `short_finished`, each with `short_id`. The button at the end of a short opens the call form with `cta_location` of `call_form_home_shorts`.
 - Devices that ask for reduced motion see a "Turn them on" message (`site/motion.js`). `motion_turned_on` and `motion_turned_off` count its use.
+
+## Intake service source
+
+The live intake service accepts CookBook signups at `/cookbook-signup`. Its source was recovered into `cloudflare/why57-roi-intake/worker.js` on December 25, 2026 (#55). Merging to `main` does not deploy the service. Before any deployment, follow the checks in `cloudflare/why57-roi-intake/README.md`, or signups may stop.
