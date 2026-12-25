@@ -3,6 +3,12 @@
 (() => {
   'use strict';
   const ENDPOINT = 'https://why57-roi-intake.gera-695.workers.dev/call-note';
+  const MESSAGES = {
+    sent: 'Your note is saved, and an alert is on its way to 57. You can still book below.',
+    saved: 'Your note is saved, but the alert didn’t go out. Open the calendar below and paste your note into the booking.',
+    unknown: 'We couldn’t confirm that your note was saved. Open the calendar below and paste it into the booking.'
+  };
+  const dialog = document.querySelector('#call');
   const form = document.querySelector('#call form');
   const email = document.querySelector('#callEmail');
   const note = document.querySelector('#note');
@@ -12,18 +18,14 @@
   const startedAt = Date.now();
   const query = new URLSearchParams(location.search);
   const newId = () => crypto.randomUUID?.() || `note-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-  let last = '';
+  const sends = new Map();
+  let view = 0;
 
-  // The page's own submit handler runs first and fills in #note.
-  form.addEventListener('submit', async () => {
-    const address = email.value.trim();
-    const text = note.textContent.startsWith('No note yet') ? '' : note.textContent;
-    const attempt = `${address}\n${text}`;
-    if (!address) { last = ''; status.textContent = ''; return; }
-    if (attempt === last) return;
-    last = attempt;
-    status.textContent = 'Sending your note…';
-    let sent = false;
+  // Opening or closing the form starts a new view, so an old answer can't show on it.
+  new MutationObserver(() => { view += 1; status.textContent = ''; })
+    .observe(dialog, { attributes: true, attributeFilter: ['open'] });
+
+  async function send(address, text) {
     try {
       const response = await fetch(ENDPOINT, {
         method: 'POST',
@@ -44,12 +46,27 @@
         })
       });
       const result = await response.json();
-      sent = response.ok && result.ok === true && result.stored === true && result.forwarded === true;
-    } catch { /* handled below */ }
-    if (last !== attempt) return;
-    if (!sent) last = '';
-    status.textContent = sent
-      ? 'Sent. Gera has your note, so you can book now or wait for a reply.'
-      : 'Your note didn’t send. Open the calendar below and paste it into your booking.';
+      if (!response.ok || result.stored !== true) return 'unknown';
+      return result.forwarded === true ? 'sent' : 'saved';
+    } catch {
+      return 'unknown';
+    }
+  }
+
+  // The page's own submit handler runs first and fills in #note.
+  form.addEventListener('submit', async () => {
+    view += 1;
+    status.textContent = '';
+    const address = email.value.trim();
+    if (!address) return;
+    const mine = view;
+    const text = note.textContent.startsWith('No note yet') ? '' : note.textContent;
+    const attempt = `${address}\n${text}`;
+    // The same note is sent once per page visit. Only an unconfirmed one may try again.
+    if (!sends.has(attempt)) sends.set(attempt, send(address, text));
+    status.textContent = 'Sending your note…';
+    const outcome = await sends.get(attempt);
+    if (outcome === 'unknown') sends.delete(attempt);
+    if (mine === view) status.textContent = MESSAGES[outcome];
   });
 })();

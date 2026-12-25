@@ -566,8 +566,7 @@ async function markRequestFailed(env, requestId, error) {
   `).bind(error.status, error.code, error.message, now, requestId).run();
 }
 __name(markRequestFailed, "markRequestFailed");
-async function consumeRateLimit(env, request, prefix, salt) {
-  const ip = request.headers.get("cf-connecting-ip");
+async function consumeRateLimit(env, request, prefix, salt, ip = request.headers.get("cf-connecting-ip")) {
   if (!ip || !salt) return { enabled: false, limited: false };
   if (!env.INTAKE_DB) {
     throw new RequestError(503, "idempotency_unavailable", "Submission idempotency is not configured.");
@@ -855,120 +854,199 @@ function previousRequestResponse(request, record, kind) {
   });
 }
 __name(previousRequestResponse, "previousRequestResponse");
-function validateCallNotePayload(payload, request) {
+// One home or office usually controls a whole IPv6 /64, so count it as one sender.
+function clientNetwork(request) {
+  const ip = (request.headers.get("cf-connecting-ip") || "").trim().toLowerCase();
+  if (!ip) return "unknown";
+  if (!ip.includes(":")) return ip;
+  const mapped = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  if (mapped) return mapped[1];
+  const [head, tail] = ip.split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const groups = tail === void 0 ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
+  return `${groups.slice(0, 4).map((group) => (parseInt(group, 16) || 0).toString(16)).join(":")}::/64`;
+}
+// Our own pages are not a source, and other sites' query strings can hold personal data.
+function externalReferrer(value) {
+  try {
+    const url = new URL(cleanText(value, 1e3));
+    if (!/^https?:$/.test(url.protocol) || /(^|\.)why57\.com$/.test(url.hostname)) return "";
+    return `${url.origin}${url.pathname}`.slice(0, 300);
+  } catch (_error) {
+    return "";
+  }
+}
+function validateCallNotePayload(payload) {
+  const oneLine = (value, maxLength) => cleanText(value, maxLength).replace(/\s+/g, " ");
+  const campaign = [payload.utm_source, payload.utm_medium, payload.utm_campaign].map((value) => oneLine(value, 120)).filter(Boolean).join(" / ");
+  const startedAt = Number(payload.form_started_at);
   const data = {
     request_id: cleanText(payload.request_id, 120),
     email: cleanText(payload.email, 254).toLowerCase(),
     note: cleanText(payload.note, 2e3).replace(/\r\n?/g, "\n"),
-    page_path: cleanText(payload.page_path, 300),
-    referrer: cleanText(payload.referrer, 1e3),
-    utm_source: cleanText(payload.utm_source, 120),
-    utm_medium: cleanText(payload.utm_medium, 120),
-    utm_campaign: cleanText(payload.utm_campaign, 160)
+    page_path: oneLine(payload.page_path, 300).split(/[?#]/)[0],
+    found_through: campaign || externalReferrer(payload.referrer)
   };
   const fields = {};
   if (!REQUEST_ID_PATTERN.test(data.request_id)) fields.request_id = "Reload the page to create a valid request identifier.";
   if (!isEmail(data.email)) fields.email = "Enter a valid email address.";
+  if (!Number.isFinite(startedAt) || startedAt <= 0) fields.form_started_at = "Reload the page and try again.";
   if (Object.keys(fields).length) {
     throw new RequestError(422, "validation_failed", "Please check the highlighted fields.", fields);
   }
-  return compactObject({
-    id: crypto.randomUUID(),
-    received_at: (/* @__PURE__ */ new Date()).toISOString(),
-    event_type: "call_note_submitted",
-    ...data,
-    origin: getRequestOrigin(request) || null
-  });
+  return data;
 }
-function callNoteAlertConfigured(env) {
-  return Boolean(env.CALL_NOTE_EMAIL?.send && env.CALL_NOTE_ALERT_FROM && env.CALL_NOTE_ALERT_TO && env.CALL_NOTE_RATE_LIMIT_SALT);
+// Every setting is required, so a missing limit can never mean "no limit".
+function callNoteSettings(env) {
+  const [perHour, perDay, keepSeconds] = [env.CALL_NOTE_ALERTS_PER_HOUR, env.CALL_NOTE_ALERTS_PER_DAY, env.CALL_NOTE_DATA_TTL_SECONDS].map(Number);
+  const complete = env.INTAKE_DB && env.CALL_NOTE_EMAIL?.send && env.CALL_NOTE_ALERT_FROM && env.CALL_NOTE_ALERT_TO && env.CALL_NOTE_RATE_LIMIT_SALT;
+  if (!complete || ![perHour, perDay, keepSeconds].every((value) => Number.isSafeInteger(value) && value > 0)) return null;
+  return { perHour, perDay, keepSeconds };
 }
-function buildCallNoteEmail(env, normalized) {
+// One statement checks both limits and counts both, so simultaneous notes cannot slip past.
+async function reserveCallNoteAlert(env, settings) {
+  const now = Date.now();
+  const iso = new Date(now).toISOString();
+  const reserved = await env.INTAKE_DB.prepare(`
+    INSERT INTO intake_rate_limits (rate_key, request_count, expires_at, updated_at)
+    SELECT column1, 1, column2, ?5
+    FROM (VALUES (?1, ?2), (?3, ?4))
+    WHERE COALESCE((SELECT request_count FROM intake_rate_limits WHERE rate_key = ?1), 0) < ?6
+      AND COALESCE((SELECT request_count FROM intake_rate_limits WHERE rate_key = ?3), 0) < ?7
+    ON CONFLICT(rate_key) DO UPDATE SET
+      request_count = intake_rate_limits.request_count + 1,
+      updated_at = excluded.updated_at
+    RETURNING rate_key
+  `).bind(
+    `call_note_alerts:hour:${iso.slice(0, 13)}`,
+    now + 2 * 60 * 60 * 1e3,
+    `call_note_alerts:day:${iso.slice(0, 10)}`,
+    now + 48 * 60 * 60 * 1e3,
+    iso,
+    settings.perHour,
+    settings.perDay
+  ).first();
+  return Boolean(reserved);
+}
+function buildCallNoteEmail(env, record, waiting) {
   // Visitor text is quoted and stays plain text, so it cannot pass for our own lines.
-  const oneLine = (value) => String(value).replace(/\s+/g, " ").trim();
-  const campaign = [normalized.utm_source, normalized.utm_medium, normalized.utm_campaign].filter(Boolean).map(oneLine).join(" / ");
-  const sent = new Date(normalized.received_at).toLocaleString("en-US", {
+  const sent = new Date(record.received_at).toLocaleString("en-US", {
     timeZone: "America/Los_Angeles",
     dateStyle: "medium",
     timeStyle: "short"
   });
+  const backlog = waiting === null
+    ? ["", "The list of saved notes without an alert could not be counted. Please check it."]
+    : waiting > 0
+      ? ["", `${waiting} earlier saved ${waiting === 1 ? "note has" : "notes have"} no confirmed alert. Open call_notes_to_check in Cloudflare to read ${waiting === 1 ? "it" : "them"}.`]
+      : [];
   return {
     from: { email: env.CALL_NOTE_ALERT_FROM, name: "57 website" },
     to: env.CALL_NOTE_ALERT_TO,
-    replyTo: normalized.email,
-    subject: `New call note from ${normalized.email}`,
+    replyTo: record.email,
+    subject: `New call note from ${record.email}`,
     text: [
       "Someone left a note on why57.com and wants a reply.",
       "",
-      `Email: ${normalized.email}`,
+      `Email: ${record.email}`,
       "Reply to this message to answer them.",
       "",
       "Their note:",
-      ...(normalized.note || "(No note. They only left their email.)").split("\n").map((line) => `> ${line}`),
+      ...(record.note || "(No note. They only left their email.)").split("\n").map((line) => `> ${line}`),
       "",
       "They may also have booked a call. Check the calendar first.",
       "",
-      `Page: ${oneLine(normalized.page_path || "unknown")}`,
-      `Found us through: ${campaign || oneLine(normalized.referrer || "direct or unknown")}`,
+      `Page: ${record.page_path || "unknown"}`,
+      `Found us through: ${record.found_through || "unknown"}`,
       `Sent: ${sent} Pacific`,
-      `Reference: ${normalized.id}`
+      `Note number: ${record.number}`,
+      ...backlog
     ].join("\n")
   };
 }
-async function handleCallNote(request, env) {
-  const respondWithError = (error) => json({
-    ok: false,
-    error: error.code,
-    message: error.message,
-    ...error.fields ? { fields: error.fields } : {}
-  }, { status: error.status, origin: getAllowedCorsOrigin(request) });
-  if (!hasAllowedSiteContext(request)) {
-    return respondWithError(new RequestError(403, "forbidden_origin", "This form only accepts requests from why57.com."));
-  }
-  let requestClaim = null;
-  let alertAccepted = false;
+async function countCallNotesToCheck(env) {
   try {
+    const row = await env.INTAKE_DB.prepare("SELECT COUNT(*) AS waiting FROM call_notes_to_check").first();
+    return Number(row.waiting);
+  } catch (_error) {
+    return null;
+  }
+}
+async function recordCallNoteAlert(env, record, alert, code = null) {
+  try {
+    await env.INTAKE_DB.prepare("UPDATE call_notes SET alert = ?1, alert_code = ?2 WHERE number = ?3").bind(alert, code, record.number).run();
+  } catch (_error) {
+    // The row stays "pending", which keeps it on the list to check.
+    console.error(JSON.stringify({ message: "call note alert state could not be recorded", number: record.number }));
+  }
+}
+async function alertAboutCallNote(env, settings, record) {
+  let alert = "sent";
+  let code = null;
+  try {
+    if (await reserveCallNoteAlert(env, settings)) {
+      await env.CALL_NOTE_EMAIL.send(buildCallNoteEmail(env, record, await countCallNotesToCheck(env)));
+    } else {
+      alert = "over_limit";
+    }
+  } catch (error) {
+    // Provider messages can contain addresses, so keep a plain code only.
+    alert = "failed";
+    code = /^[A-Za-z0-9_]{1,60}$/.test(error?.code || "") ? error.code : "unknown";
+  }
+  await recordCallNoteAlert(env, record, alert, code);
+  if (alert !== "sent") console.error(JSON.stringify({ message: "call note saved without an alert", number: record.number, alert, code }));
+  return alert;
+}
+async function handleCallNote(request, env) {
+  const origin = getAllowedCorsOrigin(request);
+  const respond = (alert, replayed = false) => json({
+    ok: true,
+    stored: true,
+    forwarded: alert === "sent",
+    alert,
+    replayed
+  }, { status: alert === "pending" ? 202 : 200, origin });
+  try {
+    if (!hasAllowedSiteContext(request)) {
+      throw new RequestError(403, "forbidden_origin", "This form only accepts requests from why57.com.");
+    }
     const payload = await parseRequestPayload(request);
     if (looksAutomated(payload)) return filteredResponse(request);
-    const normalized = validateCallNotePayload(payload, request);
-    if (!env.INTAKE_DB || !env.ROI_LEADS || !callNoteAlertConfigured(env)) {
-      throw new RequestError(503, "delivery_not_configured", "Call note delivery is not configured.");
-    }
-    requestClaim = await claimRequest(env, normalized);
-    if (!requestClaim.owner) return previousRequestResponse(request, requestClaim.record, "call_note");
-    const rateLimit = await consumeRateLimit(env, request, "call_note", env.CALL_NOTE_RATE_LIMIT_SALT);
-    if (rateLimit.limited) {
-      throw new RequestError(429, "rate_limited", "Too many call notes. Please try again later.");
-    }
-    // Save first, so a failed email never loses the note.
-    const key = `call_note:${normalized.received_at.slice(0, 10)}:${normalized.id}`;
-    const expirationTtl = Number(env.CALL_NOTE_DATA_TTL_SECONDS || env.ROI_DATA_TTL_SECONDS || DEFAULT_TTL_SECONDS);
-    try {
-      await env.ROI_LEADS.put(key, JSON.stringify(normalized), { expirationTtl });
-    } catch (_error) {
-      throw new RequestError(500, "storage_failed", "The call note could not be stored.");
-    }
-    try {
-      await env.CALL_NOTE_EMAIL.send(buildCallNoteEmail(env, normalized));
-    } catch (error) {
-      // Provider messages can contain addresses, so log the code only.
-      console.error(JSON.stringify({ message: "call note alert failed", submission_id: normalized.id, code: String(error?.code || "unknown") }));
-      throw new RequestError(502, "delivery_failed", "The call note alert could not be sent.");
-    }
-    alertAccepted = true;
-    const record = await markRequestDelivered(env, normalized.request_id);
-    console.log(JSON.stringify({ message: "call note accepted", submission_id: normalized.id, storage_key: key }));
-    return json(successPayload(record), { origin: getAllowedCorsOrigin(request) });
-  } catch (error) {
-    const responseError = error instanceof RequestError ? error : new RequestError(500, "submission_failed", "The call note could not be processed.");
-    if (requestClaim?.owner && !alertAccepted) {
-      try {
-        await markRequestFailed(env, requestClaim.record.request_id, responseError);
-      } catch (_stateError) {
-        console.error(JSON.stringify({ message: "call note failure state could not be recorded" }));
+    const data = validateCallNotePayload(payload);
+    const settings = callNoteSettings(env);
+    if (!settings) throw new RequestError(503, "delivery_not_configured", "Call notes are not configured.");
+    const findPrior = () => env.INTAKE_DB.prepare("SELECT * FROM call_notes WHERE request_id = ?1").bind(data.request_id).first();
+    const replay = (prior) => {
+      if (prior.email !== data.email || prior.note !== data.note) {
+        throw new RequestError(409, "idempotency_conflict", "This request identifier was already used for a different note.");
       }
-    }
-    return respondWithError(responseError);
+      return respond(prior.alert, true);
+    };
+    const prior = await findPrior();
+    if (prior) return replay(prior);
+    const rateLimit = await consumeRateLimit(env, request, "call_note", env.CALL_NOTE_RATE_LIMIT_SALT, clientNetwork(request));
+    if (rateLimit.limited) throw new RequestError(429, "rate_limited", "Too many call notes. Please try again later.");
+    // Save first as "pending". Anything that goes wrong later leaves the note on the list to check.
+    const now = Date.now();
+    const record = await env.INTAKE_DB.prepare(`
+      INSERT INTO call_notes (request_id, received_at, email, note, page_path, found_through, alert, expires_at)
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'pending', ?7)
+      ON CONFLICT(request_id) DO NOTHING
+      RETURNING *
+    `).bind(data.request_id, new Date(now).toISOString(), data.email, data.note, data.page_path, data.found_through, now + settings.keepSeconds * 1e3).first();
+    if (!record) return replay(await findPrior());
+    return respond(await alertAboutCallNote(env, settings, record));
+  } catch (error) {
+    const responseError = error instanceof RequestError ? error : new RequestError(500, "submission_failed", "The call note could not be saved.");
+    if (!(error instanceof RequestError)) console.error(JSON.stringify({ message: "call note could not be saved" }));
+    return json({
+      ok: false,
+      error: responseError.code,
+      message: responseError.message,
+      ...responseError.fields ? { fields: responseError.fields } : {}
+    }, { status: responseError.status, origin });
   }
 }
 async function handleConversionReceipt(request, env) {
@@ -1271,6 +1349,10 @@ async function handleRoiLead(request, env) {
 }
 __name(handleRoiLead, "handleRoiLead");
 var worker_default = {
+  // Runs once a day (see wrangler.toml) and deletes call notes past their keep-until date.
+  async scheduled(_controller, env) {
+    await env.INTAKE_DB.prepare("DELETE FROM call_notes WHERE expires_at <= ?1").bind(Date.now()).run();
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = getRequestOrigin(request);
@@ -1314,7 +1396,7 @@ var worker_default = {
             max_body_bytes: MAX_BODY_BYTES
           }
         } : url.pathname === CALL_NOTE_PATH ? {
-          call_note: { alert_configured: callNoteAlertConfigured(env) }
+          call_note: { alert_configured: Boolean(callNoteSettings(env)) }
         } : {},
         timestamp: (/* @__PURE__ */ new Date()).toISOString()
       }, {

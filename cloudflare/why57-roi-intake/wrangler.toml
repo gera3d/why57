@@ -18,5 +18,9 @@ database_name = "why57-intake"
 database_id = "6fc0a5de-8f20-409b-85e3-93eded4323f2"
 migrations_dir = "migrations"
 
+# Deletes expired call notes once a day.
+[triggers]
+crons = ["17 11 * * *"]
+
 [vars]
 ROI_DATA_TTL_SECONDS = "15552000"
