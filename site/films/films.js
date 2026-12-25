@@ -31,7 +31,7 @@ function load(k){id=k;half=whole=false;shown=-1;end.hidden=true;msg.textContent=
   const here=location.pathname.replace(/\.html$/,'').endsWith(f.page.replace(/\.html$/,''));read.hidden=here;end.querySelector('h3').textContent=f.ask;read.href=ROOT+f.page;draw();play();track('film_opened',{film_id:k})}
 function open(k,b){from=b;
   const dock=document.getElementById('dx');if(dock?.offsetParent)dock.click(); // stop Gera's voice clip first
-  dlg.showModal();if(location.hash)history.replaceState(null,'',location.pathname+location.search);history.pushState({film:1},'');history.scrollRestoration='manual';back=true;load(k)}
+  dlg.showModal();if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(!back)history.pushState({film:1},'');history.scrollRestoration='manual';back=true;load(k)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-film]');if(b){e.preventDefault();open(b.dataset.film,b)}});
 v.addEventListener('loadedmetadata',()=>{if(!whole&&!(v.seekable.length&&v.seekable.end(0)>0))fetchAll()});
 v.addEventListener('play',()=>{label();if(!raf)raf=requestAnimationFrame(loop)});v.addEventListener('pause',label);v.addEventListener('seeked',()=>id&&draw());
@@ -45,7 +45,8 @@ q('.fm-again').onclick=()=>{half=false;v.currentTime=0;play()};
 /* leaving through "Read this story": drop the extra Back step first */
 read.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();back=false;location.replace(read.href)};
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-dlg.addEventListener('close',()=>{v.pause();clearTimeout(slow);if(back){back=false;leaving=true;history.back()}from?.focus({preventScroll:true})});
+/* this event can come late, after the next film is already open: then there is nothing to clean up */
+dlg.addEventListener('close',()=>{if(dlg.open)return;v.pause();clearTimeout(slow);if(back){back=false;leaving=true;history.back()}from?.focus({preventScroll:true})});
 /* closing a film steps Back a moment later; if another film is open by then, that step isn't the visitor's */
 addEventListener('popstate',()=>{const ours=leaving;leaving=false;if(ours&&dlg.open){history.pushState({film:1},'');return}if(dlg.open){back=false;dlg.close()}setTimeout(()=>{if(!dlg.open)history.scrollRestoration='auto'},300)});
 }
