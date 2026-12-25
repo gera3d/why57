@@ -35,7 +35,7 @@ const STORIES={
  fix:[['Say who the firm is for','Pages for each practice area helped people see right away if they were in the right place.'],['Give each campaign its own path','Outreach led back to a page made for it, so its results could be told apart.'],['Report on decisions','One view showed what was bringing good inquiries, and what was only costing money.']],
  q:null,fair:'This showed enough of the path to make better choices. It was never perfect tracking, and we don’t promise a number for other firms.',next:'dent-experts'}};
 
-const $=s=>document.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=s=>document.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],calm=window.why57Motion?why57Motion.calm:matchMedia('(prefers-reduced-motion:reduce)').matches;
 const PH=innerWidth<=760||innerWidth<innerHeight,DIR=ROOT+(PH?'site/phone/':'site/media/');
 const ease=u=>u<0?0:u>1?1:u*u*(3-2*u),out=u=>1-(1-Math.min(1,Math.max(0,u)))**3,NS='http://www.w3.org/2000/svg',tall=()=>innerWidth<=760||innerWidth<innerHeight;
 
