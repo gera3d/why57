@@ -198,4 +198,4 @@ The pages were rebuilt at their existing addresses. `analytics.js`, the measurem
 
 ## Intake service source
 
-The live intake service accepts CookBook signups at `/cookbook-signup`. That route is not in `cloudflare/why57-roi-intake/worker.js` on `main`. Do not deploy the service from `main` until the live source has been recovered, or signups may stop.
+The live intake service accepts CookBook signups at `/cookbook-signup`. Its source was recovered into `cloudflare/why57-roi-intake/worker.js` on December 25, 2026 (#55). Merging to `main` does not deploy the service. Before any deployment, follow the checks in `cloudflare/why57-roi-intake/README.md`, or signups may stop.
