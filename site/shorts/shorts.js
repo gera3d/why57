@@ -5,7 +5,7 @@
 const root=document.getElementById('shorts'),dlg=document.getElementById('short'),q=s=>dlg.querySelector(s);
 const box=q('.sh-box'),v=q('video'),time=q('.sh-time'),face=time.querySelector('span'),bar=q('input'),snd=q('.sh-snd'),end=q('.sh-end'),msg=q('.sh-msg'),late=q('.sh-late'),cta=q('.sh-cta');
 const track=(n,d={})=>window.why57Analytics?.track(n,d);
-const ring=svg=>{let s='';for(let i=0;i<57;i++){const a=(i*6-87)*Math.PI/180,b=a+.157,c=(R,t)=>[(200+R*Math.cos(t)).toFixed(1),(200+R*Math.sin(t)).toFixed(1)],[x,y]=c(166,a),[u,w]=c(196,b);s+=`<line x1="${x}" y1="${y}" x2="${u}" y2="${w}" stroke-width="8"/>`}svg.innerHTML=s;return[...svg.children]};
+const ring=svg=>{let s='';/* rings: closed, same slant as the rest */for(let i=0;i<57;i++){const a=(i*360/57-90)*Math.PI/180,b=a+.157,c=(R,t)=>[(200+R*Math.cos(t)).toFixed(1),(200+R*Math.sin(t)).toFixed(1)],[x,y]=c(155,a),[u,w]=c(196,b);s+=`<line x1="${x}" y1="${y}" x2="${u}" y2="${w}" stroke-width="8" stroke-linecap="round"/>`}svg.innerHTML=s;return[...svg.children]};
 const paint=(ticks,n,on='#FF7940')=>ticks.forEach((t,i)=>t.setAttribute('stroke',i<n?on:'#3A3A45'));
 root.querySelectorAll('[data-sh-ring]').forEach(s=>paint(ring(s),+s.dataset.shRing));
 const ticks=ring(time.querySelector('svg'));let want='',whole=false,card=null,shown=null,raf=0,half=false,back=false,resume=null;
