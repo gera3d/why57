@@ -11,6 +11,7 @@ var PROTOTYPE_REVIEW_PATH = "/prototype-review";
 var PROTOTYPE_NO_JS_FORM_PATH = "/prototype-review/form";
 var COOKBOOK_SIGNUP_PATH = "/cookbook-signup";
 var COOKBOOK_SIGNUP_NO_JS_FORM_PATH = "/cookbook-signup/form";
+var CALL_NOTE_PATH = "/call-note";
 var CONVERSION_RECEIPT_PATH = "/conversion-receipt";
 var DEFAULT_TTL_SECONDS = 60 * 60 * 24 * 180;
 var MAX_BODY_BYTES = 48 * 1024;
@@ -854,6 +855,122 @@ function previousRequestResponse(request, record, kind) {
   });
 }
 __name(previousRequestResponse, "previousRequestResponse");
+function validateCallNotePayload(payload, request) {
+  const data = {
+    request_id: cleanText(payload.request_id, 120),
+    email: cleanText(payload.email, 254).toLowerCase(),
+    note: cleanText(payload.note, 2e3).replace(/\r\n?/g, "\n"),
+    page_path: cleanText(payload.page_path, 300),
+    referrer: cleanText(payload.referrer, 1e3),
+    utm_source: cleanText(payload.utm_source, 120),
+    utm_medium: cleanText(payload.utm_medium, 120),
+    utm_campaign: cleanText(payload.utm_campaign, 160)
+  };
+  const fields = {};
+  if (!REQUEST_ID_PATTERN.test(data.request_id)) fields.request_id = "Reload the page to create a valid request identifier.";
+  if (!isEmail(data.email)) fields.email = "Enter a valid email address.";
+  if (Object.keys(fields).length) {
+    throw new RequestError(422, "validation_failed", "Please check the highlighted fields.", fields);
+  }
+  return compactObject({
+    id: crypto.randomUUID(),
+    received_at: (/* @__PURE__ */ new Date()).toISOString(),
+    event_type: "call_note_submitted",
+    ...data,
+    origin: getRequestOrigin(request) || null
+  });
+}
+function callNoteAlertConfigured(env) {
+  return Boolean(env.CALL_NOTE_EMAIL?.send && env.CALL_NOTE_ALERT_FROM && env.CALL_NOTE_ALERT_TO && env.CALL_NOTE_RATE_LIMIT_SALT);
+}
+function buildCallNoteEmail(env, normalized) {
+  // Visitor text is quoted and stays plain text, so it cannot pass for our own lines.
+  const oneLine = (value) => String(value).replace(/\s+/g, " ").trim();
+  const campaign = [normalized.utm_source, normalized.utm_medium, normalized.utm_campaign].filter(Boolean).map(oneLine).join(" / ");
+  const sent = new Date(normalized.received_at).toLocaleString("en-US", {
+    timeZone: "America/Los_Angeles",
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+  return {
+    from: { email: env.CALL_NOTE_ALERT_FROM, name: "57 website" },
+    to: env.CALL_NOTE_ALERT_TO,
+    replyTo: normalized.email,
+    subject: `New call note from ${normalized.email}`,
+    text: [
+      "Someone left a note on why57.com and wants a reply.",
+      "",
+      `Email: ${normalized.email}`,
+      "Reply to this message to answer them.",
+      "",
+      "Their note:",
+      ...(normalized.note || "(No note. They only left their email.)").split("\n").map((line) => `> ${line}`),
+      "",
+      "They may also have booked a call. Check the calendar first.",
+      "",
+      `Page: ${oneLine(normalized.page_path || "unknown")}`,
+      `Found us through: ${campaign || oneLine(normalized.referrer || "direct or unknown")}`,
+      `Sent: ${sent} Pacific`,
+      `Reference: ${normalized.id}`
+    ].join("\n")
+  };
+}
+async function handleCallNote(request, env) {
+  const respondWithError = (error) => json({
+    ok: false,
+    error: error.code,
+    message: error.message,
+    ...error.fields ? { fields: error.fields } : {}
+  }, { status: error.status, origin: getAllowedCorsOrigin(request) });
+  if (!hasAllowedSiteContext(request)) {
+    return respondWithError(new RequestError(403, "forbidden_origin", "This form only accepts requests from why57.com."));
+  }
+  let requestClaim = null;
+  let alertAccepted = false;
+  try {
+    const payload = await parseRequestPayload(request);
+    if (looksAutomated(payload)) return filteredResponse(request);
+    const normalized = validateCallNotePayload(payload, request);
+    if (!env.INTAKE_DB || !env.ROI_LEADS || !callNoteAlertConfigured(env)) {
+      throw new RequestError(503, "delivery_not_configured", "Call note delivery is not configured.");
+    }
+    requestClaim = await claimRequest(env, normalized);
+    if (!requestClaim.owner) return previousRequestResponse(request, requestClaim.record, "call_note");
+    const rateLimit = await consumeRateLimit(env, request, "call_note", env.CALL_NOTE_RATE_LIMIT_SALT);
+    if (rateLimit.limited) {
+      throw new RequestError(429, "rate_limited", "Too many call notes. Please try again later.");
+    }
+    // Save first, so a failed email never loses the note.
+    const key = `call_note:${normalized.received_at.slice(0, 10)}:${normalized.id}`;
+    const expirationTtl = Number(env.CALL_NOTE_DATA_TTL_SECONDS || env.ROI_DATA_TTL_SECONDS || DEFAULT_TTL_SECONDS);
+    try {
+      await env.ROI_LEADS.put(key, JSON.stringify(normalized), { expirationTtl });
+    } catch (_error) {
+      throw new RequestError(500, "storage_failed", "The call note could not be stored.");
+    }
+    try {
+      await env.CALL_NOTE_EMAIL.send(buildCallNoteEmail(env, normalized));
+    } catch (error) {
+      // Provider messages can contain addresses, so log the code only.
+      console.error(JSON.stringify({ message: "call note alert failed", submission_id: normalized.id, code: String(error?.code || "unknown") }));
+      throw new RequestError(502, "delivery_failed", "The call note alert could not be sent.");
+    }
+    alertAccepted = true;
+    const record = await markRequestDelivered(env, normalized.request_id);
+    console.log(JSON.stringify({ message: "call note accepted", submission_id: normalized.id, storage_key: key }));
+    return json(successPayload(record), { origin: getAllowedCorsOrigin(request) });
+  } catch (error) {
+    const responseError = error instanceof RequestError ? error : new RequestError(500, "submission_failed", "The call note could not be processed.");
+    if (requestClaim?.owner && !alertAccepted) {
+      try {
+        await markRequestFailed(env, requestClaim.record.request_id, responseError);
+      } catch (_stateError) {
+        console.error(JSON.stringify({ message: "call note failure state could not be recorded" }));
+      }
+    }
+    return respondWithError(responseError);
+  }
+}
 async function handleConversionReceipt(request, env) {
   if (!hasAllowedSiteContext(request)) {
     return json({ ok: false, error: "forbidden_origin" }, { status: 403, origin: getAllowedCorsOrigin(request) });
@@ -1196,6 +1313,8 @@ var worker_default = {
             forwarding_configured: Boolean(env.COOKBOOK_SIGNUP_WEBHOOK_URL),
             max_body_bytes: MAX_BODY_BYTES
           }
+        } : url.pathname === CALL_NOTE_PATH ? {
+          call_note: { alert_configured: callNoteAlertConfigured(env) }
         } : {},
         timestamp: (/* @__PURE__ */ new Date()).toISOString()
       }, {
@@ -1216,6 +1335,9 @@ var worker_default = {
     }
     if (url.pathname === COOKBOOK_SIGNUP_PATH) {
       return handleCookbookSignup(request, env);
+    }
+    if (url.pathname === CALL_NOTE_PATH) {
+      return handleCallNote(request, env);
     }
     if (url.pathname !== "/") {
       return json({ ok: false, error: "not_found" }, {

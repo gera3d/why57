@@ -2,11 +2,12 @@
 
 > **Deployment hold.** Do not deploy this Worker from any branch without Gera's yes. See [Recovered live source](#recovered-live-source).
 
-This Worker accepts three kinds of first-party lead context for `why57.com`:
+This Worker accepts four kinds of first-party lead context for `why57.com`:
 
 - ROI calculator attribution at `/`
 - AI prototype production-readiness review requests at `/prototype-review`
 - CookBook signups at `/cookbook-signup`, with a no-JavaScript form at `/cookbook-signup/form`
+- Call notes at `/call-note`, which email 57 right away
 
 The production endpoint is `https://why57-roi-intake.gera-695.workers.dev/`.
 
@@ -14,6 +15,7 @@ The production endpoint is `https://why57-roi-intake.gera-695.workers.dev/`.
 
 CookBook signup handling was deployed without being committed. On 2026-12-24, `worker.js` was replaced with the exact source Cloudflare returned for `why57-roi-intake`.
 
+- This branch adds `/call-note` on top, so its `worker.js` no longer has this hash. The exact recovered file is at commit `b48bdf9`.
 - SHA-256: `5b50e9d71d735cb70b34af2636c657612daf0b0822f7dcf2d0bbf037257231ed` (57,716 bytes)
 - It is Wrangler's bundled output, not the original authored file. That is why it has `__name` helpers and a `sourceMappingURL` line with no map. The original was not found.
 - Deploying it with default Wrangler settings bundles it again, so the uploaded bytes would differ from this file.
@@ -21,6 +23,23 @@ CookBook signup handling was deployed without being committed. On 2026-12-24, `w
 - `wrangler.toml` was not compared with the live settings. Check it, and the CookBook settings below, before any deployment.
 
 CookBook settings, by name only: `COOKBOOK_SIGNUP_WEBHOOK_URL` (required), `COOKBOOK_SIGNUP_WEBHOOK_SECRET`, `COOKBOOK_SIGNUP_RATE_LIMIT_SALT` and `COOKBOOK_SIGNUP_DATA_TTL_SECONDS` (optional). Records use `cookbook_signup:<yyyy-mm-dd>:<uuid>` and `latest:cookbook_signup`.
+
+## Call note alerts
+
+The call form has an optional email field. If a visitor fills it in and presses "Pick a time", `site/call-note.js` posts their email and note here. The Worker saves the note, then emails 57 with the visitor as the reply address. It reports success only after the email service accepts the message.
+
+Records use `call_note:<yyyy-mm-dd>:<uuid>` and expire like other leads. If the email fails, the note is still stored and the visitor is told to paste it into the booking.
+
+Settings, all required:
+
+- `CALL_NOTE_EMAIL`: a Cloudflare `send_email` binding, limited to one verified recipient
+- `CALL_NOTE_ALERT_FROM`: a sender on a domain set up in Cloudflare Email Sending
+- `CALL_NOTE_ALERT_TO`: the verified recipient
+- `CALL_NOTE_RATE_LIMIT_SALT`: a long random secret
+
+`CALL_NOTE_DATA_TTL_SECONDS` is optional. Until every required setting exists, the route answers `delivery_not_configured` and stores nothing.
+
+Use a subdomain such as `alerts.why57.com` for the sender. Setting up `why57.com` itself can add a strict DMARC record that affects normal mail from that domain.
 
 ## Prototype review flow
 
