@@ -35,12 +35,13 @@ const STORIES={
  fix:[['Say who the firm is for','Pages for each practice area helped people see right away if they were in the right place.'],['Give each campaign its own path','Outreach led back to a page made for it, so its results could be told apart.'],['Report on decisions','One view showed what was bringing good inquiries, and what was only costing money.']],
  q:null,fair:'This showed enough of the path to make better choices. It was never perfect tracking, and we don’t promise a number for other firms.',next:'dent-experts'}};
 
-const $=s=>document.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=s=>document.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],calm=window.why57Motion?why57Motion.calm:matchMedia('(prefers-reduced-motion:reduce)').matches;
 const PH=innerWidth<=760||innerWidth<innerHeight,DIR=ROOT+(PH?'site/phone/':'site/media/');
 const ease=u=>u<0?0:u>1?1:u*u*(3-2*u),out=u=>1-(1-Math.min(1,Math.max(0,u)))**3,NS='http://www.w3.org/2000/svg',tall=()=>innerWidth<=760||innerWidth<innerHeight;
 
 /* ---------- small drawing helpers ---------- */
-function ring(R,cx,cy,on,len=.13,w=5){let s='';for(let i=0;i<57;i++){const a=(i*6-87)*Math.PI/180,b=a+.157,r=R*(1-len);s+=`<line x1="${(cx+r*Math.cos(a)).toFixed(1)}" y1="${(cy+r*Math.sin(a)).toFixed(1)}" x2="${(cx+R*Math.cos(b)).toFixed(1)}" y2="${(cy+R*Math.sin(b)).toFixed(1)}" stroke="${i<on?'#FF7940':'#33333D'}" stroke-width="${w}"/>`}return s}
+/* rings: 57 dashes, one slant and one weight, closed. gap leaves the break at the top, for the dials you drag */
+function ring(R,cx,cy,on,len=.21,w=(R*.032).toFixed(1),gap=0){let s='';for(let i=0;i<57;i++){const a=(gap?i*6-87:i*360/57-90)*Math.PI/180,b=a+len*.75,r=R*(1-len);s+=`<line x1="${(cx+r*Math.cos(a)).toFixed(1)}" y1="${(cy+r*Math.sin(a)).toFixed(1)}" x2="${(cx+R*Math.cos(b)).toFixed(1)}" y2="${(cy+R*Math.sin(b)).toFixed(1)}" stroke="${i<on?'#FF7940':'#33333D'}" stroke-width="${w}" stroke-linecap="round"/>`}return s}
 const lit=(svg,n)=>$$('line',svg).forEach((l,i)=>l.setAttribute('stroke',i<n?'#FF7940':'#33333D'));
 function figure(svg,text,color='#EDEDEF',fixed){ // the cut numerals from the logo
   let x=0,s='';for(const c of text){if(c===','){s+=`<path d="M${x+8} 222h50l-36 80h-36z"/>`;x+=70}
@@ -85,8 +86,8 @@ for(const e of['wheel','touchstart','keydown'])addEventListener(e,()=>gl9++,{pas
 /* the call form is on every page; the homepage's cost dials and its last section are not */
 const home=null,say={value:''},val={h:0,r:0,p:0},money=()=>'',dialed=false,count=()=>{},H=document.createElement('i'),clips={},near=()=>{};
 /* ---------- the voice: one clip at a time, with captions ---------- */
-$$('[data-ring]').forEach(e=>{if(!e.innerHTML)e.innerHTML=ring(e.closest('#film')?180:198,200,200,0,e.closest('.hear')?.16:.2,e.closest('.hear')?8:7)});
-$$('[data-full]').forEach(e=>e.innerHTML=ring(198,200,200,57,.075,3.4));
+$$('[data-ring]').forEach(e=>{if(!e.innerHTML)e.innerHTML=ring(198,200,200,0,.21,e.closest('.hear')?8:undefined)});
+$$('[data-full]').forEach(e=>e.innerHTML=ring(198,200,200,57,.13));
 const au=new Audio(),dock=$('#dock'),cc=$('#cc'),seek=$('#seek'),ready={};au.preload='auto';let cur=null,said=-1,LV=0;
 const ENV={"top": "0007863321000478859863320000015838830256005731187710244403413732566510756210255102897676320465132110000000000000000000000269774487768226862133886545112212332125866673133765246311811022777745878624670474443143222111000000000000387966775372855484076337741265314003653006618710468487510001247665464475663566530001664862866556257651004346761211100000000000000000000000857228757485449821107897645871362214421100000389407959659322100167663993699867658754411100000000000", "dent": "241985256511058721146147751335887384563554322485311100000000000000361944763567863588575655545897213121031688877543000798664444123104776252045660155201634312264334444014872121100000008982368643150025014436461234511144333345067643201421110000000000000000000008377267968871286432100000068666115116462685210000000000000000004506941258357505437433521000340056100203699987530016200200398688761000003783009988678763675532488665860165235041277504303214403412642036421000000000000000000000468840374467074248974562265545877345665334774104641045431654552001332364286311000049767641722325961548974457586049975222455411221001000000000", "hfc": "0139520052186860048968886522676412478754348963103210100220000000000000000398168825641055454065113114400002453257427411100000288728966873168612566398610000226655276364221012110000000000000004530177108742335885553105104755465300654655475466545222022110000000000000000000000178899876574211146304975376252337821028432344200000853036502467254041012500000000005767559862103971053187601562563100555420166210021000000000000000589979962377657520000556503443000344743654203625541100000000000000000000000000174018520467556540113824845710048672322110000000299617983675116642697653146884104533730440106843353320330000584400015310000000000000", "nuvolum": "01462037874119957201620340008842323322112653650084763785464046124863555874231110000000000004989840367007767962017521044267530139832110000004510000458645776577685323783235653695565250000013554401620423300693110000000000000000000000106974346510395086972111000000487826786020788733630035542002773006521587888656444315966887620000086202361002000000000000001600495603622258975740048300742122461000000000004861005563225854876160563620000457850456431111007878979620132764248555100446210687676411100000000000000000000000003510028620188400486388214775352032112211100000028727899733691200584122733854430059875300001254333252227762477621352110000000000", "drive": "258688784499604696176756222766620154224310130000346756345300332111100111000000012655518576359769305531586421875312222110027654202314314355546576785369610067622543111334424577784544100100276421211221100000000000000000000006729849668335004834310000301398211787120038999886676361136657643000262211000000000000000000001665164119474100398750258653264211000699766660551501564103855003745635766503301100566510582430430053100000000000000000000000236455467500655500453321000000034568875976003774014563240041055301573347427875535402432037314333106751264232244313531100000000000", "call": "14604962135876546200005986888676200000235655301057641000000000000022798764347988369574151001134000756510006420100003567415211017767207468646761110577750220065475642434420006632102311000000000000148875598711042101000000000000000000000036921887875940577531432102211100000000000000000476554401569844677740592024216450057542000025514765559632000000000"},bar=$('#dock .wv svg');bar.innerHTML=Array.from({length:57},(_,i)=>`<rect x="${i*5+1}" width="2.6" rx="1.3" fill="#6B6B77"/>`).join('');const ticks=$$('rect',bar);
 function wave(k){const e=ENV[k],n=e.length/57;ticks.forEach((r,i)=>{let m=0,c=0;for(let j=Math.floor(i*n);j<Math.floor((i+1)*n);j++){m+=+e[j];c++}const h=3+25*Math.min(1,(m/c/9)**1.3*1.35);r.setAttribute('height',h.toFixed(1));r.setAttribute('y',(14-h/2).toFixed(1))})}
@@ -130,7 +131,7 @@ const view=$('#view');let vc=null,eyes=null;
 const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const CAL='https://calendar.app.google/93NLV73sQd1DXuUB6',LIVE=ROOT;
 const faq=q=>`<section class="pf"><h2 class="r">${q.t||'Questions'}</h2><div>${q.l.map(([a,b])=>`<details><summary>${a}</summary><p>${b}</p></details>`).join('')}</div></section>`;
-const quick=(l,more='')=>{const n=Math.max(5,Math.min(57,Math.round(l.join(' ').replace(/<[^>]+>/g,'').split(/\s+/).length/4)));return`<section class="min" data-need="${n}" aria-label="The 57-second version"><div class="mring" aria-hidden="true"><svg viewBox="0 0 400 400" data-min>${ring(196,200,200,0,.16,8)}</svg><b>${n}</b></div><div><h2>The <span style="white-space:nowrap">57-second</span> version. <em>You’ll need ${n}.</em></h2><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>${more}</div></section>`};
+const quick=(l,more='')=>{const n=Math.max(5,Math.min(57,Math.round(l.join(' ').replace(/<[^>]+>/g,'').split(/\s+/).length/4)));return`<section class="min" data-need="${n}" aria-label="The 57-second version"><div class="mring" aria-hidden="true"><svg viewBox="0 0 400 400" data-min>${ring(196,200,200,0)}</svg><b>${n}</b></div><div><h2>The <span style="white-space:nowrap">57-second</span> version. <em>You’ll need ${n}.</em></h2><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>${more}</div></section>`};
 const next_=(id,t,l='Next')=>`<a class="nx" href="#${id}"><small>${l}</small><span>${t.replace(/\S+$/,w=>`<em>${w}<i></i></em>`)}</span></a>`;
 const close_=(h,p,b='Book a call',x='',n)=>`<section class="pc"><canvas class="tie" aria-hidden="true"></canvas><div><h2 class="r">${h}</h2><p class="sub r">${p}</p><div class="acts"><button class="b" data-call><span>${b}</span><i></i></button></div>${x?`<div class="acts also r">${x}</div>`:''}</div></section>${n?next_(...n):''}`;
 /* the ending: loose threads pull straight into the button, once */
@@ -150,10 +151,10 @@ const pick=(root,btns,fn)=>{btns.forEach((b,i)=>b.onclick=()=>{btns.forEach(x=>x
 function page(id){const P=PAGES[id];if(vc)vc.dead=true;vc=ctl();const c=vc,K=kit(id);view.className='pg '+(P.kit?'kit ':'')+id+(P.lite?' paper':'');if(!view.firstElementChild)view.innerHTML=P.html(K);fixLinks(view);try{P.on?.(view,K);$$('.tie',view).forEach(e=>tie(K,e))}catch(e){console.error(e)}
   eyes?.disconnect();if(calm){$$('.r',view).forEach(e=>e.classList.add('in'));$$('.min',view).forEach(m=>{lit(m.querySelector('svg'),+m.dataset.need);m.classList.add('go')});return}
   const aim=location.hash.length>1&&document.getElementById(location.hash.slice(1));if(aim&&view.contains(aim)){const s=aim.closest('section')||aim;$$('.r',view).forEach(e=>{if(s.contains(e)||e.compareDocumentPosition(s)&4){e.style.transition='none';e.classList.add('in')}})}
-  const line=[];let going=false;const run=()=>{if(going||!line.length)return;going=true;line.shift().classList.add('in');setTimeout(()=>{going=false;run()},line.length>3?35:80)};
+  const line=[];let going=false;const run=()=>{if(going||!line.length)return;going=true;line.shift().classList.add('in');setTimeout(()=>{going=false;run()},line.length>5?50:120)};
   eyes=new IntersectionObserver(L=>{L.forEach(x=>{if(x.isIntersecting||x.boundingClientRect.bottom<0){eyes.unobserve(x.target);line.push(x.target)}});run()},{root:document,rootMargin:'0px 0px -6% 0px'});$$('.r:not(.in)',view).forEach(e=>eyes.observe(e));
   // the ring fills to the seconds these lines take, and the lines arrive behind it
-  const m=view.querySelector('.min');if(m){const need=+m.dataset.need,svg=m.querySelector('svg'),num=m.querySelector('.mring b');num.textContent=0;K.watch(m,(v,x)=>{if(!v&&x.boundingClientRect.bottom>0||m.classList.contains('go'))return;m.classList.add('go');c.tween(1500,u=>{const k=Math.round(ease(u)*need);lit(svg,k);num.textContent=k}).catch(()=>{})},{threshold:.3})}}
+  const m=view.querySelector('.min');if(m){const need=+m.dataset.need,svg=m.querySelector('svg'),num=m.querySelector('.mring b');num.textContent=0;K.watch(m,(v,x)=>{if(!v&&x.boundingClientRect.bottom>0||m.classList.contains('go'))return;m.classList.add('go');c.tween(700,u=>{const k=Math.round(ease(u)*need);lit(svg,k);num.textContent=k}).catch(()=>{})},{threshold:.12})}}
 
 /* ===== page kit: what a page file can use, all of it stops by itself when the visitor leaves ===== */
 let kc=null;
@@ -161,13 +162,17 @@ const leave=()=>{if(!kc)return;const c=kc;kc=null;c.dead=true;for(const f of c.o
 function kit(id){const c=ctl();c.out=[];kc=c;const D=document,off=f=>c.out.push(f),on=(t,e,f,o)=>{t.addEventListener(e,f,o);off(()=>t.removeEventListener(e,f,o))};
   const watch=(el,f,o={})=>{const e=new IntersectionObserver(L=>L.forEach(x=>f(x.isIntersecting,x)),{root:D,...o});e.observe(el);off(()=>e.disconnect());return e};
   // a drawing that runs only while it is on screen. draw(ctx,width,height,seconds,step)
-  const canvas=(el,draw,o={})=>{const g=el.getContext('2d');let W=0,H=0,t=0,last=0,raf=0,vis=false,stop=false;
+  /* timing: pictures tied to the scroll keep up with a quick hand */
+  /* attention: it plays for a few seconds, then comes to rest so the words can be read. Scrolling, touching it or a change in what
+     it shows wakes it. A drawing that is mostly off screen holds still for the one that isn't */
+  const canvas=(el,draw,o={})=>{const g=el.getContext('2d');let W=0,H=0,t=0,last=0,raf=0,vis=false,stop=false,left=6,pace=1;const free=!!el.closest('.sl-hold');
     const paint=dt=>{if(!W)return;const d=Math.min(2,devicePixelRatio||1);g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);draw(g,W,H,t,dt)};
     const size=()=>{const d=Math.min(2,devicePixelRatio||1),w=el.clientWidth,h=el.clientHeight;if(!w||w===W&&h===H)return;W=w;H=h;el.width=Math.round(w*d);el.height=Math.round(h*d);if(calm)t=o.still??2;paint(0)};
-    const go=n=>{raf=0;if(c.dead||stop||!vis||D.hidden)return;const dt=Math.min(.05,(n-last)/1000);last=n;t+=dt;paint(dt);raf=requestAnimationFrame(go)};
+    const go=n=>{raf=0;if(c.dead||stop||!vis||D.hidden)return;const dt=Math.min(.05,(n-last)/1000);last=n;if(free){t+=dt;paint(dt);raf=requestAnimationFrame(go);return}const b=el.getBoundingClientRect(),v=innerHeight,s=Math.min(b.bottom,v)-Math.max(b.top,0),on=s>v*.25||s>b.height*.6;if(busy)left=Math.max(left,1);left-=dt;pace+=((on&&left>0?1:0)-pace)*(1-Math.exp(-dt*(left>0?9:1.8)));if(pace<.01&&left<=0)return;if(pace>.01){t+=dt*pace;paint(dt*pace)}raf=requestAnimationFrame(go)};
+    const stir=n=>{left=Math.max(left,n);wake()};
     const wake=()=>{if(!raf&&!calm&&vis&&!stop&&!c.dead){last=performance.now();raf=requestAnimationFrame(go)}};
-    const r=new ResizeObserver(size);r.observe(el);size();off(()=>{r.disconnect();cancelAnimationFrame(raf)});watch(el,v=>{vis=v;wake()});on(D,'visibilitychange',wake);
-    return{paint:()=>paint(0),stop(){stop=true},start(){stop=false;wake()},get t(){return t},set t(v){t=v;paint(0)}}};
+    const r=new ResizeObserver(size);r.observe(el);size();off(()=>{r.disconnect();cancelAnimationFrame(raf)});watch(el,v=>{vis=v;wake()});on(D,'visibilitychange',wake);on(window,'scroll',()=>stir(2.5),{passive:true});for(const e of['pointermove','pointerdown','input','click','focusin'])on(el.closest('section')||el.parentElement,e,()=>stir(4),{passive:true});
+    return{paint(){paint(0);stir(1.5)},stop(){stop=true},start(){stop=false;stir(4)},get t(){return t},set t(v){t=v;paint(0)}}};
   // scroll plays it: paint(0..1), eased so it never jumps
   const ds=[];let raf=0,last=0;const wake=()=>{if(!raf&&!calm&&!c.dead){last=performance.now();raf=requestAnimationFrame(step)}};
   const step=n=>{raf=0;if(c.dead)return;const dt=Math.min(.05,Math.max(.001,(n-last)/1000));last=n;let more=false;
@@ -180,7 +185,7 @@ function kit(id){const c=ctl();c.out=[];kc=c;const D=document,off=f=>c.out.push(
   const scene=(el,run,end,o={})=>{if(calm){end?.();return}const e=watch(el,(v,x)=>{if(v||x.boundingClientRect.bottom<0){e.unobserve(el);q.push({el,run,end});next()}},{threshold:o.at??.35})};
   return{id,c,calm,$,$$,esc,ease,clamp1,part,ring,figure,lit,quick,faq,by,close:close_,next:next_,pick,LIVE,CAL,
     get phone(){return matchMedia('(max-width:760px),(max-aspect-ratio:1/1)').matches},media:f=>`${ROOT}site/media/p/${id}/${f}`,
-    off,on,watch,canvas,scene,wait:c.wait,tween:c.tween,scroll:(el,paint,o={})=>add(rise(el,o.from??.9,o.to??.3),paint,o),hold:(wrap,stick,paint,o={})=>add(hold(wrap,stick),paint,{keep:false,...o}),
+    off,on,watch,canvas,scene,wait:c.wait,tween:c.tween,scroll:(el,paint,o={})=>add(rise(el,o.from??.9,o.to??.3),paint,{...o,rate:Math.max(o.rate??0,2.6)}),hold:(wrap,stick,paint,o={})=>add(hold(wrap,stick),paint,{keep:false,...o}),
     to:el=>glide(el.getBoundingClientRect().top+scrollY-76),async copy(text){try{await navigator.clipboard.writeText(text);return true}catch{return false}}}}
 /* the top bar steps aside while you read down, and returns when you scroll up */
 const top_=$('#bar');let ly=0;function under(){let e=HOME?null:document.elementsFromPoint(innerWidth/2,(top_.offsetHeight||72)-2).find(x=>view.contains(x)),l=false;for(;e&&e!==document.body;e=e.parentElement){const m=getComputedStyle(e).backgroundColor.match(/[\d.]+/g);if(m&&(m[3]===undefined||+m[3]>.5)){l=+m[0]+ +m[1]+ +m[2]>560;if(e.offsetWidth>innerWidth*.9)break;l=false}}top_.classList.toggle('lt',l)}
@@ -196,3 +201,4 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)
 addEventListener('pageshow',e=>{if(e.persisted){$$('[style*="view-transition-name"]').forEach(x=>x.style.viewTransitionName='');if(HOME){look();near();dwake()}bar_()}});
 addEventListener('pagehide',()=>au.pause());
 const PAGES={};function start(id,P){PAGES[id]=P;if(window.__pre)return;page(id);bar_()}
+/* timing on pages */

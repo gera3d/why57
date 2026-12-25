@@ -36,7 +36,6 @@ header nav a{text-decoration:none;font-size:15px;font-weight:500;color:#C9C9D0;p
 #film{position:absolute;border-radius:50%;z-index:3}
 #film span{position:absolute;right:calc(100% + 24px);top:50%;transform:translateY(-50%);text-align:right;font-weight:700;white-space:nowrap;line-height:1.35;font-size:clamp(15px,1.4vw,20px)}
 #film small{display:block;font-size:.84em;font-weight:500;color:var(--g)}
-#film:hover::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 70px 10px #ff794088}
 .js #film span{opacity:0;transition:opacity .6s}.js #film.in span{opacity:1}
 .who{border-block:1px solid var(--l);padding:30px var(--x);display:flex;flex-wrap:wrap;gap:12px 44px;align-items:baseline}
 .who b{font-weight:700;font-size:clamp(18px,1.7vw,24px);letter-spacing:-.025em}.who span{color:var(--g)}
@@ -489,7 +488,7 @@ dialog:focus{outline:none}#dock #cc{background:#15151d;box-shadow:0 0 0 1px #343
 #bar.lt nav a[aria-current]{color:var(--k)}
 .min .mring{position:relative}.min .mring b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(34px,5vw,78px);font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:var(--w)}
 .pg .min h2{font-size:clamp(28px,3.1vw,50px)}.min h2 em{font-style:normal;color:var(--g);white-space:nowrap}
-.js .min li{opacity:0;transform:translateY(16px);transition:opacity .5s,transform .7s cubic-bezier(.16,.8,.24,1)}.js .min.go li{opacity:1;transform:none}.min li:nth-child(1){transition-delay:.25s}.min li:nth-child(2){transition-delay:.6s}.min li:nth-child(3){transition-delay:.95s}.min li:nth-child(n+4){transition-delay:1.25s}
+
 .pg .pc{padding-block:clamp(90px,17vh,190px);overflow:clip}.pc>.tie{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}.pg .pc h2{font-size:clamp(40px,6vw,100px);max-width:11em;letter-spacing:-.05em;line-height:1.02}.pg .pc .sub{max-width:30em;font-size:clamp(18px,1.6vw,24px)}.pc .also{margin-top:20px}.pg .pc .sub{text-wrap:balance}
 .pc .b.fed{animation:fed .9s cubic-bezier(.2,.7,.2,1) both}@keyframes fed{0%{box-shadow:0 0 0 0 #ff794000}35%{box-shadow:0 0 0 7px #ff794066,0 0 60px #ff7940aa}100%{box-shadow:0 0 0 0 #ff794000,0 0 34px #e04c2866}}
 .nx{display:flex;align-items:center;gap:8px 30px;flex-wrap:wrap;position:relative;isolation:isolate;overflow:clip;border-top:1px solid var(--l);padding:clamp(34px,6vh,64px) var(--x);text-decoration:none;font-weight:800;font-size:clamp(32px,5vw,84px);letter-spacing:-.045em;line-height:1.05;background:#0C0C14}.nx small{width:100%;font-size:16px;font-weight:500;letter-spacing:0;color:var(--g)}.nx em{font-style:normal;white-space:nowrap}.nx i{display:inline-block;margin-left:.42em;width:.5em;height:.58em;background:var(--a);clip-path:polygon(0 0,100% 50%,0 100%);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
@@ -525,3 +524,39 @@ html:has(>body[data-page=home]){scroll-padding-top:0}
 @media(max-width:760px),(max-aspect-ratio:1/1){#top .foot{grid-template-columns:minmax(0,1fr);gap:14px 0}#top .heroRev{margin-top:-8px}#top .two{bottom:calc(3.5% + 208px)!important}#top{min-height:700px!important}}
 @media(max-width:380px){#top .two{bottom:calc(3.5% + 230px)!important}#top{min-height:730px!important}}
 @media(min-aspect-ratio:1/1) and (max-height:760px){#top .one{top:13%}#top .two{bottom:24.5%}}
+/* attention: the button is the last thing to light up */
+@media(prefers-reduced-motion:no-preference){#cost .b.fed{animation:fed .9s cubic-bezier(.2,.7,.2,1) both}}
+/* turns: the words hold still, so the only thing moving is the picture */
+.js #home section:not(.holdr>section) .r,.js #view .r{opacity:1;transform:none;transition:none}
+/* layout: on very wide screens every section keeps the same centered content width */
+:root{--x:max(clamp(20px,5vw,84px),calc((100vw - 1760px)/2))}
+/* layout: Tuesday fills the window, so it keeps its own margins: with wider ones the cards cover the headline */
+#same{--x:clamp(20px,5vw,84px)}
+/* layout: the cost section is centered, top to bottom */
+#cost{align-items:center;text-align:center}#cost .sub{max-width:44em;text-wrap:balance}
+#cost .sum{width:100%;max-width:1040px}#cost .sum{--d:clamp(88px,min(17vw,23vh),260px);align-items:flex-start;margin-bottom:clamp(24px,4.2vh,48px)}#cost{padding-block:clamp(64px,9vh,110px)}#cost .dial{width:var(--d)}#cost .sum>span{height:var(--d);display:grid;place-items:center;line-height:1}
+#cost .total{flex-direction:column;align-items:center;gap:clamp(8px,1.8vh,18px);width:100%}#cost .total .fig{width:min(100%,74vh,680px);margin:0 auto}
+#cost .total>div{flex:none}#cost .total p{margin-bottom:clamp(12px,2vh,20px)}#cost .acts{justify-content:center}
+#stories h2{text-align:center}
+@media(min-width:1930px){#view .cs-w{padding-right:0!important;max-width:calc(var(--x) + 1010px)!important}#view.ux-owl .cs-w{max-width:calc(var(--x) + 692px)!important}.who::after{display:none}#wall::before{background:linear-gradient(75deg,#07070df7 34%,#07070dd0 48%,#07070d00 70%)}}
+/* timing: hero. On wide windows the two lines are one headline, with the offer right under it, centered on the ring. The label sits by the button */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+#top{display:flex;flex-direction:column;justify-content:center;gap:clamp(22px,4vh,46px);padding:clamp(70px,9vh,100px) var(--x) clamp(18px,3vh,36px)}
+#top h1{position:relative;inset:auto;z-index:2;display:grid;gap:.2em;font-size:clamp(44px,min(6.7vw,10.6svh),136px)}#top h1 span{position:static}
+#top .foot{position:relative;left:auto;right:auto;bottom:auto;z-index:2;row-gap:clamp(12px,2vh,20px);max-width:min(46vw,760px);grid-template-columns:auto;justify-content:start}
+#film span{right:auto;left:calc(100% + 24px);text-align:left}}
+/* without scripts nothing places the play button, and it has nothing to play */
+html:not(.js) #film{display:none}
+/* timing on pages */
+/* pieces: a piece waits unseen, then settles in quietly */
+.js .q9:not(.in){opacity:0!important;transform:translateY(12px)!important}
+.js .q9.in{transition:opacity var(--q,.52s) cubic-bezier(.3,.1,.3,1),transform calc(var(--q,.52s)*1.25) cubic-bezier(.16,.8,.24,1)!important}
+@media(prefers-reduced-motion:reduce){.js .q9:not(.in){opacity:1!important;transform:none!important}}
+/* rings: the big play button. A vector drawing sits exactly on the film's button, so its edges are sharp at any size */
+#film .face{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}#film.in .face{opacity:1}
+#film .face g{transition:stroke .5s ease}#film .face path,#film .live .pl{fill:#F4EFED;stroke:#F4EFED;stroke-width:6.67;stroke-linejoin:round}
+/* the hover light starts at the button's own edge and fades in and out */
+#film::after{content:"";position:absolute;inset:-32%;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .55s ease;background:radial-gradient(closest-side,#ff794000 57.4%,#ff794038 57.8%,#ff794024 66%,#ff79400f 80%,#ff794000 100%);-webkit-mask:radial-gradient(circle at 50% 17%,#0000 3%,#000 13%);mask:radial-gradient(circle at 50% 17%,#0000 3%,#000 13%)}
+#film span{z-index:1}
+@media(hover:hover){#film:hover::after{opacity:1}#film:hover .face g{stroke:#FFB877}}#film:focus-visible::after{opacity:1}
+.b,.pp{transition-duration:.4s}.b:hover,.b.lit{box-shadow:0 4px 30px #e04c2859}

@@ -13,7 +13,7 @@ dlg.innerHTML=`<button class="x" data-close aria-label="Close the film"><svg vie
 <div class="fm-ctl"><button class="fm-time" aria-label="Pause"><svg viewBox="0 0 400 400" aria-hidden="true"></svg><span aria-hidden="true"></span></button><input type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in the film"><button class="fm-snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.5 4.5 0 010 6M18 6.5a8 8 0 010 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div></div>`;
 document.body.append(dlg);
 const q=s=>dlg.querySelector(s),v=q('video'),time=q('.fm-time'),face=time.querySelector('span'),bar=q('input'),snd=q('.fm-snd'),end=q('.fm-end'),msg=q('.fm-msg'),next=q('.fm-next'),read=q('.fm-read');
-let ring='';for(let i=0;i<57;i++){const a=(i*6-87)*Math.PI/180,b=a+.157,c=(R,t)=>[(200+R*Math.cos(t)).toFixed(1),(200+R*Math.sin(t)).toFixed(1)],[x,y]=c(166,a),[u,w]=c(196,b);ring+=`<line x1="${x}" y1="${y}" x2="${u}" y2="${w}" stroke-width="8"/>`}
+let ring='';/* rings: closed, same slant as the rest */for(let i=0;i<57;i++){const a=(i*360/57-90)*Math.PI/180,b=a+.157,c=(R,t)=>[(200+R*Math.cos(t)).toFixed(1),(200+R*Math.sin(t)).toFixed(1)],[x,y]=c(155,a),[u,w]=c(196,b);ring+=`<line x1="${x}" y1="${y}" x2="${u}" y2="${w}" stroke-width="8" stroke-linecap="round"/>`}
 time.querySelector('svg').innerHTML=ring;const ticks=[...time.querySelectorAll('line')];
 let id='',from=null,raf=0,half=false,back=false,whole=false,shown=-1;
 const label=()=>{time.classList.toggle('off',v.paused);time.setAttribute('aria-label',v.paused?'Play':'Pause')};
