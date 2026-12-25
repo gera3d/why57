@@ -17,6 +17,7 @@ CookBook signup handling was deployed without being committed. On 2026-12-24, `w
 - SHA-256: `5b50e9d71d735cb70b34af2636c657612daf0b0822f7dcf2d0bbf037257231ed` (57,716 bytes)
 - It is Wrangler's bundled output, not the original authored file. That is why it has `__name` helpers and a `sourceMappingURL` line with no map. The original was not found.
 - Deploying it with default Wrangler settings bundles it again, so the uploaded bytes would differ from this file.
+- **The active live version is unverified.** The read-only access used does not show versions or deployments. Checking it is step 1 of the [release order](#release-order).
 - `wrangler.toml` was not compared with the live settings. Check it, and the CookBook settings below, before any deployment.
 
 CookBook settings, by name only: `COOKBOOK_SIGNUP_WEBHOOK_URL` (required), `COOKBOOK_SIGNUP_WEBHOOK_SECRET`, `COOKBOOK_SIGNUP_RATE_LIMIT_SALT` and `COOKBOOK_SIGNUP_DATA_TTL_SECONDS` (optional). Records use `cookbook_signup:<yyyy-mm-dd>:<uuid>` and `latest:cookbook_signup`.
@@ -87,12 +88,13 @@ The root intake route accepts only `calendar_booking_clicked` and `roi_report_re
 
 The site currently points the form at the production Worker URL. Release in this order so the page never advertises a route the deployed Worker does not understand:
 
-1. Configure the prototype rate-limit salt and real notification webhook.
-2. From this directory, run `npx wrangler deploy`.
-3. Check `GET /prototype-review`. It reports whether storage, rate limiting, and forwarding are configured without revealing their values.
-4. Submit a non-sensitive test request and confirm both the KV record and notification destination.
-5. Release the static site, including the funnel page, script, thank-you page, and privacy update.
-6. Submit once with JavaScript and once with JavaScript disabled. Confirm the analytics event `prototype_review_submitted` appears only after a successful response.
+1. Get Gera's yes, then run `npx wrangler deployments status --name why57-roi-intake --json`. It only reads. Confirm that one version has 100% of traffic and that its source matches the SHA-256 above. If not, stop.
+2. Configure the prototype rate-limit salt and real notification webhook.
+3. From this directory, run `npx wrangler deploy`.
+4. Check `GET /prototype-review`. It reports whether storage, rate limiting, and forwarding are configured without revealing their values.
+5. Submit a non-sensitive test request and confirm both the KV record and notification destination.
+6. Release the static site, including the funnel page, script, thank-you page, and privacy update.
+7. Submit once with JavaScript and once with JavaScript disabled. Confirm the analytics event `prototype_review_submitted` appears only after a successful response.
 
 Do not publish the static form before the Worker update.
 
