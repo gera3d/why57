@@ -2,11 +2,12 @@
 
 > **Deployment hold.** Do not deploy this Worker from any branch without Gera's yes. See [Recovered live source](#recovered-live-source).
 
-This Worker accepts three kinds of first-party lead context for `why57.com`:
+This Worker accepts four kinds of first-party lead context for `why57.com`:
 
 - ROI calculator attribution at `/`
 - AI prototype production-readiness review requests at `/prototype-review`
 - CookBook signups at `/cookbook-signup`, with a no-JavaScript form at `/cookbook-signup/form`
+- Call notes at `/call-note`, which email 57 right away
 
 The production endpoint is `https://why57-roi-intake.gera-695.workers.dev/`.
 
@@ -14,6 +15,7 @@ The production endpoint is `https://why57-roi-intake.gera-695.workers.dev/`.
 
 CookBook signup handling was deployed without being committed. On 2026-12-24, `worker.js` was replaced with the exact source Cloudflare returned for `why57-roi-intake`.
 
+- This branch adds `/call-note` on top, so its `worker.js` no longer has this hash. The exact recovered file is at commit `b48bdf9`.
 - SHA-256: `5b50e9d71d735cb70b34af2636c657612daf0b0822f7dcf2d0bbf037257231ed` (57,716 bytes)
 - It is Wrangler's bundled output, not the original authored file. That is why it has `__name` helpers and a `sourceMappingURL` line with no map. The original was not found.
 - Deploying it with default Wrangler settings bundles it again, so the uploaded bytes would differ from this file.
@@ -21,6 +23,53 @@ CookBook signup handling was deployed without being committed. On 2026-12-24, `w
 - `wrangler.toml` was not compared with the live settings. Check it, and the CookBook settings below, before any deployment.
 
 CookBook settings, by name only: `COOKBOOK_SIGNUP_WEBHOOK_URL` (required), `COOKBOOK_SIGNUP_WEBHOOK_SECRET`, `COOKBOOK_SIGNUP_RATE_LIMIT_SALT` and `COOKBOOK_SIGNUP_DATA_TTL_SECONDS` (optional). Records use `cookbook_signup:<yyyy-mm-dd>:<uuid>` and `latest:cookbook_signup`.
+
+## Call note alerts
+
+The call form has an optional email field. If a visitor fills it in and presses "Pick a time", `site/call-note.js` posts their email and note here. The Worker saves the note, then asks Cloudflare to email 57 with the visitor as the reply address. "Sent" means Cloudflare accepted the email. It does not prove the email reached the inbox.
+
+Each note is one row in the private `call_notes` table in `INTAKE_DB`. It starts as `pending` and changes to `sent`, `failed` or `over_limit`. Visitors can always book, whatever happens to the alert.
+
+### See saved notes with no confirmed alert
+
+There is no web page or public route for this. Only people who can sign in to the Cloudflare account can see it.
+
+1. Sign in to Cloudflare and open **Storage & databases**, then **D1**, then **why57-intake**.
+2. Open the data browser and choose **call_notes_to_check**. Or open the **Console** and run `SELECT * FROM call_notes_to_check;`
+3. Each row shows the email, the note and the reason. Reply from your own mailbox.
+4. To take a note off the list, run this with its number: `UPDATE call_notes SET checked_at = datetime('now') WHERE number = 12;`
+
+The next alert email says how many notes are waiting. It never includes their contents. If email is down, no alert can say so, so someone must open this list on a schedule.
+
+### Limits
+
+- Six notes an hour from one connection. A whole IPv6 `/64` counts as one connection.
+- An hourly and a daily limit on alerts across all visitors. Notes over the limit are saved and listed, but not emailed. A failed email still uses up one alert.
+- The hour and day follow UTC, so the daily limit resets at 4 or 5 PM Pacific.
+
+### Settings
+
+All are required. If one is missing or invalid, the route answers `delivery_not_configured` and saves nothing.
+
+- `CALL_NOTE_EMAIL`: a Cloudflare `send_email` binding, limited to one verified recipient
+- `CALL_NOTE_ALERT_FROM`: a sender on a domain set up in Cloudflare Email Sending
+- `CALL_NOTE_ALERT_TO`: the verified recipient
+- `CALL_NOTE_RATE_LIMIT_SALT`: a long random secret
+- `CALL_NOTE_ALERTS_PER_HOUR` and `CALL_NOTE_ALERTS_PER_DAY`: whole numbers, chosen by Gera
+- `CALL_NOTE_DATA_TTL_SECONDS`: how long to keep notes. Deletion runs once a day, so set it one day shorter than the policy says. For "up to 180 days", use `15465600` (179 days).
+
+Apply `migrations/0002_call_notes.sql` before deploying. A daily schedule in `wrangler.toml` deletes expired notes. Cloudflare's database backups can still hold them for up to 30 days. The mailbox copy is separate and stays until someone deletes it.
+
+Use a subdomain such as `alerts.why57.com` for the sender. Setting up `why57.com` itself can add a strict DMARC record that affects normal mail from that domain.
+
+### Known follow-ups
+
+- A mistyped email stops the form until it is fixed or cleared.
+- Browsers accept an address like `a@b`, but the Worker rejects it. The visitor is told the note could not be confirmed and can still book.
+- A device clock running fast can make a real visitor look like a bot.
+- Unusual Unicode line breaks, such as U+2028, are not quoted as new lines in the email.
+- If the answer is lost after a note was saved, trying again can save and email it twice.
+- Failures while saving a note or recording its alert need fuller tests.
 
 ## Prototype review flow
 

@@ -2,10 +2,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
 
-const migrationSource = fs.readFileSync(
-  path.join(__dirname, "..", "cloudflare", "why57-roi-intake", "migrations", "0001_intake_idempotency.sql"),
-  "utf8"
-);
+const migrations = path.join(__dirname, "..", "cloudflare", "why57-roi-intake", "migrations");
+const migrationSource = fs.readdirSync(migrations).sort().map((name) => fs.readFileSync(path.join(migrations, name), "utf8")).join("\n");
 
 function createD1() {
   const database = new DatabaseSync(":memory:");
