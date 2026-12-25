@@ -68,7 +68,7 @@ for(const e of['wheel','touchstart','keydown'])addEventListener(e,()=>gl9++,{pas
 /* ---------- the drawn clips ---------- */
 const clips={};
 /* sharp screens get the opening film at double size, unless the connection is slow */
-const HI=!PH&&matchMedia('(min-resolution:1.5dppx),(min-width:2100px)').matches,NET=navigator.connection,SLOW=!!NET&&(NET.saveData||NET.effectiveType!=='4g'||NET.downlink<1.2),pick=(n,film)=>n==='hero'&&HI&&!(film&&SLOW)?'hero-2x':n;
+const HI=!PH&&matchMedia('(min-resolution:1.5dppx),(min-width:2100px)').matches,NET=navigator.connection,SLOW=!!NET&&(NET.saveData||NET.effectiveType!=='4g'||NET.downlink<5),pick=(n,film)=>n==='hero'&&HI&&!(film&&SLOW)?'hero-2x':n;
 function clip(box,n){const v=document.createElement('video'),i=new Image();v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.tabIndex=-1;v.setAttribute('aria-hidden','true');i.alt='';i.src=DIR+pick(n,0)+'.jpg';if(!calm)i.style.visibility='hidden';
   box.prepend(i);if(!calm)box.append(v);
   const c={box,v,i,ready:null,last(){i.style.visibility='';v.style.visibility='hidden'},first(){try{v.pause();v.currentTime=0}catch{}v.style.visibility='';i.style.visibility='hidden'},
@@ -86,7 +86,7 @@ function frame(){for(const b of $$('.stage[data-pos]')){if(PH&&/slit1|pieces1/.t
 /* 1. mess falls in, the ring lights, one clean line comes out */
 const H=$('#top'),one=H.querySelector('.one'),two=H.querySelector('.two'),foot=H.querySelector('.foot'),foot9=[...foot.querySelectorAll('.sub,.ask1 .b,.ask1 small,.heroRev')];let off9;if(!calm)[one,two,...foot9].forEach(e=>e.classList.add('q9'));
 const offer9=async wait=>{for(const e of foot9)if(!e.classList.contains('in')){e.classList.add('in');setTimeout(()=>e.classList.remove('q9'),750);if(wait)await wait(320)}};
-scene('#top',{async run(c){one.classList.add('in');foot.classList.add('in');await Promise.race([clips.hero.load(),c.wait(5000)]);c.ok();clips.hero.v.defaultPlaybackRate=clips.hero.v.playbackRate=2.1;await clips.hero.run(c,[[2.95,()=>two.classList.add('in')],[3.8,()=>{off9=offer9(c.wait).then(()=>{c.ok();$('#film').classList.add('in')}).catch(()=>{})}]]);await clips.hero.i.decode().then(()=>{c.ok();clips.hero.last()},()=>{});c.ok();two.classList.add('in');await off9;await c.wait(300)},end(){[one,two,foot].forEach(e=>e.classList.add('in'));offer9();clips.hero.last();$('#film').classList.add('in')},back(){clips.hero.first();$('#film').classList.remove('in')}});
+scene('#top',{async run(c){one.classList.add('in');foot.classList.add('in');await Promise.race([clips.hero.load(),c.wait(5000)]);c.ok();clips.hero.v.defaultPlaybackRate=clips.hero.v.playbackRate=2.1;await clips.hero.run(c,[[2.95,()=>two.classList.add('in')],[3.8,()=>{off9=offer9(c.wait).then(()=>{c.ok();$('#film').classList.add('in')}).catch(()=>{})}]]);let due=true;await Promise.race([clips.hero.i.decode().then(()=>{if(due&&!c.dead)clips.hero.last()},()=>{}),c.wait(1500)]);due=false;c.ok();two.classList.add('in');await off9;await c.wait(300)},end(){[one,two,foot].forEach(e=>e.classList.add('in'));offer9();clips.hero.last();$('#film').classList.add('in')},back(){clips.hero.first();$('#film').classList.remove('in')}});
 /* 2. three states of the same week, drawn live: one person holds it, they are out, the system holds it */
 if(!calm)setTimeout(()=>{if(!(clips.hero.v.currentTime>0)){two.classList.add('in');setTimeout(()=>offer9(ms=>new Promise(r=>setTimeout(r,ms))),340)}},1800); // the promise never waits for a slow film
 const O=$('#one'),oc=O.querySelector('canvas'),ox=oc.getContext('2d'),says=$$('.say>div',O),segs=$$('.seg button',O),on9=$('#on');
@@ -281,11 +281,11 @@ const say9=n=>{figure(nf,n.toLocaleString('en-US'),'#EDEDEF',NW);const w=[...n.t
 let nlit=false;function ninePaint(p){if(!F)return;if(!nlit){nlit=true;white(10)}const c=1-(1-part(p,0,.45))**1.7,f=part(p,.52,1);flood(Math.round(8990*f**1.6));if(p>=1)white(10);c>=1?nf.getAttribute('aria-label')!=='9,000+'&&figure(nf,'9,000+','#EDEDEF',NW):say9(Math.max(10,Math.round(900*c)*10))}
 let told=calm;drive('nine',{rate:.8,el:$('#nine'),raw:rise($('#nine'),.8,.3),when:()=>false,paint(p){ninePaint(p);}});field();calm?nineEnd():ninePaint(0);
 /* 8. two hundred little websites switch on */
-const wc=$('#wall canvas'),wx=wc.getContext('2d'),wi=[0,1].map(k=>{const i=new Image();i.src=ROOT+'site/media/wall'+k+'.jpg';return i});let Wm=null;figure($('#wall .fig'),'200+');
+const wc=$('#wall canvas'),wx=wc.getContext('2d'),wi=[new Image(),new Image()];let Wm=null;figure($('#wall .fig'),'200+');
 function wallBase(){const W=wc.clientWidth,Hh=wc.clientHeight,d=Math.min(2,devicePixelRatio||1);wc.width=W*d;wc.height=Hh*d;const t=W<Hh,k=Math.max(W/1600,(t?Hh*.5:Hh)/1000)*d*1.13;Wm={k,x:(W*d-1600*k)*(t?.5:.8),y:t?-60*k:(Hh*d-1000*k)/2,on:0};wx.setTransform(1,0,0,1,0,0);wx.clearRect(0,0,wc.width,wc.height);wx.setTransform(k,0,0,k,Wm.x,Wm.y);if(wi[0].naturalWidth)wx.drawImage(wi[0],0,0,1600,1000)}
 let sq=7;const order=TILES.map((t,i)=>[i,(t[0]+t[2]+t[4])/3+(tall()?(t[1]+t[3]+t[5])*.8:0)+(sq=sq*16807%2147483647)/2147483647*70]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
 function wallTo(n){for(;Wm.on<n;Wm.on++){const t=TILES[order[Wm.on]];wx.save();wx.beginPath();for(let i=0;i<t.length;i+=2)wx.lineTo(t[i],t[i+1]);wx.closePath();wx.clip();wx.drawImage(wi[1],0,0,1600,1000);wx.restore()}}
-const wallReady=Promise.all(wi.map(i=>i.decode().catch(()=>{})));
+const wallReady=(calm||location.hash.length>1?Promise.resolve():Promise.race([clips.hero.load(),new Promise(r=>addEventListener('scroll',r,{once:true,passive:true}))])).then(()=>Promise.all(wi.map((i,k)=>{i.src=ROOT+'site/media/wall'+k+'.jpg';return i.decode().catch(()=>{})})));
 const wallPaint=p=>{if(Wm)wallTo(Math.round(200*p))};$('#wall').addEventListener('pointermove',e=>{const b=$('#wall').getBoundingClientRect(),s=$('#wall').style;s.setProperty('--mx',e.clientX-b.left+'px');s.setProperty('--my',e.clientY-b.top+'px')});drive('wall',{rate:1,el:$('#wall'),raw:rise($('#wall'),.85,.3),when:()=>false,paint:wallPaint});wallReady.then(()=>{wallBase();wallPaint(calm?1:drives.wall.at)});
 /* 9. the sum fills in, left to right, then the total lights */
 const val={h:10,r:65,p:4},max={h:57,r:285,p:57},inc={h:1,r:5,p:1},lab={h:'hours a week',r:'an hour',p:'people'},dials={};
