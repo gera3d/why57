@@ -15,7 +15,7 @@ document.body.append(dlg);
 const q=s=>dlg.querySelector(s),v=q('video'),time=q('.fm-time'),face=time.querySelector('span'),bar=q('input'),snd=q('.fm-snd'),end=q('.fm-end'),msg=q('.fm-msg'),next=q('.fm-next'),read=q('.fm-read');
 let ring='';/* rings: closed, same slant as the rest */for(let i=0;i<57;i++){const a=(i*360/57-90)*Math.PI/180,b=a+.157,c=(R,t)=>[(200+R*Math.cos(t)).toFixed(1),(200+R*Math.sin(t)).toFixed(1)],[x,y]=c(155,a),[u,w]=c(196,b);ring+=`<line x1="${x}" y1="${y}" x2="${u}" y2="${w}" stroke-width="8" stroke-linecap="round"/>`}
 time.querySelector('svg').innerHTML=ring;const ticks=[...time.querySelectorAll('line')];
-let id='',from=null,raf=0,half=false,back=false,whole=false,shown=-1;
+let id='',from=null,raf=0,half=false,back=false,leaving=false,whole=false,shown=-1;
 const label=()=>{time.classList.toggle('off',v.paused);time.setAttribute('aria-label',v.paused?'Play':'Pause')};
 function draw(){const d=v.duration||FILMS[id].secs,u=Math.min(1,v.currentTime/d),n=Math.round(u*57),left=Math.ceil(d-v.currentTime);
   if(n!==shown){shown=n;ticks.forEach((t,i)=>t.setAttribute('stroke',i<n?'#FF7940':'#3A3A45'))}
@@ -45,6 +45,7 @@ q('.fm-again').onclick=()=>{half=false;v.currentTime=0;play()};
 /* leaving through "Read this story": drop the extra Back step first */
 read.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();back=false;location.replace(read.href)};
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-dlg.addEventListener('close',()=>{v.pause();clearTimeout(slow);if(back){back=false;history.back()}from?.focus({preventScroll:true})});
-addEventListener('popstate',()=>{if(dlg.open){back=false;dlg.close()}setTimeout(()=>{if(!dlg.open)history.scrollRestoration='auto'},300)});
+dlg.addEventListener('close',()=>{v.pause();clearTimeout(slow);if(back){back=false;leaving=true;history.back()}from?.focus({preventScroll:true})});
+/* closing a film steps Back a moment later; if another film is open by then, that step isn't the visitor's */
+addEventListener('popstate',()=>{const ours=leaving;leaving=false;if(ours&&dlg.open){history.pushState({film:1},'');return}if(dlg.open){back=false;dlg.close()}setTimeout(()=>{if(!dlg.open)history.scrollRestoration='auto'},300)});
 }
