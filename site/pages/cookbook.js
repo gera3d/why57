@@ -11,7 +11,7 @@ const plain=(g,path,w,c,a=1)=>{g.lineCap='round';g.strokeStyle=c;g.lineWidth=w;g
 const tri=(g,x,y,r,rot=0)=>{g.beginPath();for(let i=0;i<3;i++){const a=rot+i*TAU/3;g[i?'lineTo':'moveTo'](x+r*Math.cos(a),y+r*Math.sin(a))}g.closePath()};
 const add=g=>g.globalCompositeOperation='lighter',over=g=>g.globalCompositeOperation='source-over';
 /* the logo's ring: 57 slanted ticks and a gap where the last three seconds would be */
-const ticks=(g,cx,cy,R,on,o={})=>{const len=o.len||.15,w=o.w||R*.026,ty=o.ty||1;for(let i=0;i<57;i++){const a=(-90+(i+2)*6)*Math.PI/180,b=a+.1,l=cl(on-i),p=q=>{q.moveTo(cx+R*(1-len)*Math.cos(a),cy+R*(1-len)*Math.sin(a)*ty);q.lineTo(cx+R*Math.cos(b),cy+R*Math.sin(b)*ty)};if(l<1)plain(g,p,w,ASH,(1-l)*(o.dim??.9));if(l>0)light(g,p,w*.8,i<on-9?BR:ORG,l*(o.a??1),i>on-7||o.hot)}};
+const ticks=(g,cx,cy,R,on,o={})=>{const len=o.len||.15,w=o.w||R*.026,ty=o.ty||1;for(let i=0;i<57;i++){/* rings: closed, same slant as the rest */const a=(-90+i*360/57)*Math.PI/180,b=a+len*.75,l=cl(on-i),p=q=>{q.moveTo(cx+R*(1-len)*Math.cos(a),cy+R*(1-len)*Math.sin(a)*ty);q.lineTo(cx+R*Math.cos(b),cy+R*Math.sin(b)*ty)};if(l<1)plain(g,p,w,ASH,(1-l)*(o.dim??.9));if(l>0)light(g,p,w*.8,i<on-9?BR:ORG,l*(o.a??1),i>on-7||o.hot)}};
 /* one canvas, painted only when something changed */
 function stage(root,draw,st={}){let gone=false;KT?.off(()=>{gone=true});const cv=root.querySelector('canvas'),g=cv.getContext('2d'),labs={};$$('[data-l]',root).forEach(e=>labs[e.dataset.l]=e);
  let W=0,H=0,cur=null,due=false;const seen=calm?Promise.resolve():new Promise(k=>{const io=new IntersectionObserver(L=>{if(L.some(x=>x.isIntersecting)){io.disconnect();k()}},{threshold:.1});io.observe(root);KT?.off(()=>io.disconnect())});const S={st,labs,cv,gone:()=>gone,
@@ -35,7 +35,7 @@ function burner(g,cx,cy,R,ty,on,T,o={}){const hi=o.h??1,P=[];
  // body
  for(const[r,dy,c]of[[1.06,.085,'#101017'],[1.03,.045,'#191922'],[1,0,'#0C0C12']]){g.fillStyle=c;g.beginPath();g.ellipse(cx,cy+R*dy,R*r,R*r*ty,0,0,TAU);g.fill()}
  g.lineWidth=Math.max(1,R*.006);g.strokeStyle='#3b3b47';g.globalAlpha=.8;g.beginPath();g.ellipse(cx,cy,R*.985,R*.985*ty,0,0,TAU);g.stroke();g.globalAlpha=1;
- for(let i=0;i<57;i++){const a=(-90+(i+2)*6)*Math.PI/180;P.push([i,a,Math.sin(a)])}P.sort((a,b)=>a[2]-b[2]);let cap=false;
+ for(let i=0;i<57;i++){const a=(-90+i*360/57)*Math.PI/180;P.push([i,a,Math.sin(a)])}P.sort((a,b)=>a[2]-b[2]);let cap=false;
  const lid=()=>{cap=true;const rg=g.createLinearGradient(cx,cy-R*.8*ty,cx,cy+R*.8*ty);rg.addColorStop(0,on>0?'#3a1a10':'#1b1b24');rg.addColorStop(.45,'#12121a');rg.addColorStop(1,'#0a0a10');g.fillStyle=rg;g.beginPath();g.ellipse(cx,cy-R*.045,R*.74,R*.74*ty,0,0,TAU);g.fill();g.strokeStyle=on>0?ORG:'#44444f';g.globalAlpha=on>0?.3+.45*cl(on/57):.8;g.lineWidth=Math.max(1,R*.007);g.stroke();g.globalAlpha=1};
  for(const[i,a,s]of P){if(!cap&&s>-.02)lid();const c=Math.cos(a),x=cx+R*.9*c,y=cy+R*.9*s*ty,l=cl(on-i);
   if(l<1)plain(g,q=>{const b=a+.075;q.moveTo(cx+R*.82*c,cy+R*.82*s*ty);q.lineTo(cx+R*.97*Math.cos(b),cy+R*.97*Math.sin(b)*ty)},Math.max(1.2,R*.017),'#4A4A57',1-l);

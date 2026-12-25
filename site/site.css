@@ -36,7 +36,6 @@ header nav a{text-decoration:none;font-size:15px;font-weight:500;color:#C9C9D0;p
 #film{position:absolute;border-radius:50%;z-index:3}
 #film span{position:absolute;right:calc(100% + 24px);top:50%;transform:translateY(-50%);text-align:right;font-weight:700;white-space:nowrap;line-height:1.35;font-size:clamp(15px,1.4vw,20px)}
 #film small{display:block;font-size:.84em;font-weight:500;color:var(--g)}
-#film:hover::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 70px 10px #ff794088}
 .js #film span{opacity:0;transition:opacity .6s}.js #film.in span{opacity:1}
 .who{border-block:1px solid var(--l);padding:30px var(--x);display:flex;flex-wrap:wrap;gap:12px 44px;align-items:baseline}
 .who b{font-weight:700;font-size:clamp(18px,1.7vw,24px);letter-spacing:-.025em}.who span{color:var(--g)}
@@ -553,3 +552,11 @@ html:not(.js) #film{display:none}
 .js .q9:not(.in){opacity:0!important;transform:translateY(12px)!important}
 .js .q9.in{transition:opacity var(--q,.52s) cubic-bezier(.3,.1,.3,1),transform calc(var(--q,.52s)*1.25) cubic-bezier(.16,.8,.24,1)!important}
 @media(prefers-reduced-motion:reduce){.js .q9:not(.in){opacity:1!important;transform:none!important}}
+/* rings: the big play button. A vector drawing sits exactly on the film's button, so its edges are sharp at any size */
+#film .face{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}#film.in .face{opacity:1}
+#film .face g{transition:stroke .5s ease}#film .face path,#film .live .pl{fill:#F4EFED;stroke:#F4EFED;stroke-width:6.67;stroke-linejoin:round}
+/* the hover light starts at the button's own edge and fades in and out */
+#film::after{content:"";position:absolute;inset:-32%;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .55s ease;background:radial-gradient(closest-side,#ff794000 57.4%,#ff794038 57.8%,#ff794024 66%,#ff79400f 80%,#ff794000 100%);-webkit-mask:radial-gradient(circle at 50% 17%,#0000 3%,#000 13%);mask:radial-gradient(circle at 50% 17%,#0000 3%,#000 13%)}
+#film span{z-index:1}
+@media(hover:hover){#film:hover::after{opacity:1}#film:hover .face g{stroke:#FFB877}}#film:focus-visible::after{opacity:1}
+.b,.pp{transition-duration:.4s}.b:hover,.b.lit{box-shadow:0 4px 30px #e04c2859}

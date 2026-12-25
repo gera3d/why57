@@ -11,7 +11,7 @@ const plain=(g,path,w,c,a=1)=>{g.lineCap='round';g.strokeStyle=c;g.lineWidth=w;g
 const tri=(g,x,y,r,rot=0)=>{g.beginPath();for(let i=0;i<3;i++){const a=rot+i*TAU/3;g[i?'lineTo':'moveTo'](x+r*Math.cos(a),y+r*Math.sin(a))}g.closePath()};
 const add=g=>g.globalCompositeOperation='lighter',over=g=>g.globalCompositeOperation='source-over';
 /* the logo's ring: 57 slanted ticks and a gap where the last three seconds would be */
-const ticks=(g,cx,cy,R,on,o={})=>{const len=o.len||.15,w=o.w||R*.026,ty=o.ty||1;for(let i=0;i<57;i++){const a=(-90+(i+2)*6)*Math.PI/180,b=a+.1,l=cl(on-i),p=q=>{q.moveTo(cx+R*(1-len)*Math.cos(a),cy+R*(1-len)*Math.sin(a)*ty);q.lineTo(cx+R*Math.cos(b),cy+R*Math.sin(b)*ty)};if(l<1)plain(g,p,w,ASH,(1-l)*(o.dim??.9));if(l>0)light(g,p,w*.8,i<on-9?BR:ORG,l*(o.a??1),i>on-7||o.hot)}};
+const ticks=(g,cx,cy,R,on,o={})=>{const len=o.len||.15,w=o.w||R*.026,ty=o.ty||1;for(let i=0;i<57;i++){/* rings: closed, same slant as the rest */const a=(-90+i*360/57)*Math.PI/180,b=a+len*.75,l=cl(on-i),p=q=>{q.moveTo(cx+R*(1-len)*Math.cos(a),cy+R*(1-len)*Math.sin(a)*ty);q.lineTo(cx+R*Math.cos(b),cy+R*Math.sin(b)*ty)};if(l<1)plain(g,p,w,ASH,(1-l)*(o.dim??.9));if(l>0)light(g,p,w*.8,i<on-9?BR:ORG,l*(o.a??1),i>on-7||o.hot)}};
 /* one canvas, painted only when something changed */
 function stage(root,draw,st={}){let gone=false;KT?.off(()=>{gone=true});const cv=root.querySelector('canvas'),g=cv.getContext('2d'),labs={};$$('[data-l]',root).forEach(e=>labs[e.dataset.l]=e);
  let W=0,H=0,cur=null,due=false;const seen=calm?Promise.resolve():new Promise(k=>{const io=new IntersectionObserver(L=>{if(L.some(x=>x.isIntersecting)){io.disconnect();k()}},{threshold:.1});io.observe(root);KT?.off(()=>io.disconnect())});const S={st,labs,cv,gone:()=>gone,
